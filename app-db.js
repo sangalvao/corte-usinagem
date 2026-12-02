@@ -92,7 +92,8 @@
     const email = ((user && user.email) || '').toLowerCase();
     show('load'); say('');
     const { data: m, error: e0 } = await sb.from('membros').select('papel, nome, maquinas, ativo').eq('email', email).maybeSingle();
-    if (e0 || !m || m.ativo === false) { show('negado'); $('bEmail').textContent = m && m.nome ? m.nome : email; return; }
+    if (e0) { show('erro'); $('bErr').textContent = 'Erro ao ler a equipe (' + email + '): ' + e0.message; return; }
+    if (!m || m.ativo === false) { show('negado'); $('bEmail').textContent = m && m.nome ? m.nome : email; return; }
     me = { email, nome: m.nome || email, papel: papelDe(m.papel), maquinas: Array.isArray(m.maquinas) ? m.maquinas : [] };
     window.__IMB = { papel: me.papel, nome: me.nome, maquinas: me.maquinas };
     if (me.papel === 'operador') lsS('imb-login', 'op'); else lsS('imb-login', 'email');
