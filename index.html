@@ -561,6 +561,8 @@ body.opmode .main { padding: 0; gap: 0; }
   .main { padding: 16px max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
   body.opmode .op-h { padding-top: max(8px, env(safe-area-inset-top)); }
 }
+
+.fin-box { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .fin-box > div { background: var(--app); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; } .fin-box span { font-size: .7rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); } .fin-box b { font-size: 1rem; } .fin-box > div:last-child b { color: var(--bad); }
 </style>
 </head>
 <body>
@@ -1192,7 +1194,7 @@ const MARKUP = `
   S.saidasMat = Array.isArray(STATE.saidas_mat) ? STATE.saidas_mat.filter((m) => m && m.id && /^\d{4}-\d{2}-\d{2}$/.test(m.data) && Number(m.chapas) > 0).map((m) => ({ id: String(m.id), data: m.data, mat: String(m.mat || ''), material: String(m.material || ''), fabricante: String(m.fabricante || ''), medida: String(m.medida || ''), chapas: Number(m.chapas), chapas_por_lote: Number(m.chapas_por_lote) || 0, motivo: String(m.motivo || ''), nf: String(m.nf || ''), obs: String(m.obs || ''), em: String(m.em || '') })) : [];
   S.materiais = Array.isArray(STATE.materiais) ? STATE.materiais.filter((m) => m && m.id && m.nome).map((m) => ({ id: String(m.id), nome: String(m.nome).trim(), fabricante: String(m.fabricante || '').trim(), medida: String(m.medida || '').trim(), chapas_por_lote: Number(m.chapas_por_lote) || 0, lotes_entrega: Number(m.lotes_entrega) || 0, obs: String(m.obs || ''), em: String(m.em || ''), editado: String(m.editado || '') })) : [];
   S.ocorrencias = Array.isArray(STATE.ocorrencias) ? STATE.ocorrencias.filter((o) => o && /^\d{4}-\d{2}-\d{2}$/.test(o.data) && typeof o.texto === 'string').map((o) => ({ id: String(o.id), data: o.data, tipo: String(o.tipo), maquina: String(o.maquina), min: Number(o.min) || 0, texto: o.texto, em: String(o.em || ''), ...(o.op ? { op: String(o.op) } : {}), ...(o.ini ? { ini: String(o.ini) } : {}), ...(o.fim ? { fim: String(o.fim) } : {}) })) : [];
-  S.ordens = Array.isArray(STATE.ordens) ? STATE.ordens.filter((o) => o && o.id && Number(o.lotes) > 0).map((o) => ({ id: String(o.id), num: Number(o.num) || 0, mat: typeof o.mat === 'string' ? o.mat : '', material: String(o.material || ''), fabricante: String(o.fabricante || ''), medida: String(o.medida || ''), lotes: Number(o.lotes), chapas_por_lote: Number(o.chapas_por_lote) || 0, pecas_por_chapa: Number(o.pecas_por_chapa) || 0, pecas_por_pacote: Number(o.pecas_por_pacote) || 0, processo: o.processo === 'direto' ? 'direto' : 'cnc', secc: ['secc1', 'secc2'].includes(o.secc) ? o.secc : 'ambas', nome: String(o.nome || ''), pos: Number.isFinite(Number(o.pos)) && o.pos !== null && o.pos !== '' ? Number(o.pos) : null, inicio: /^\d{4}-\d{2}-\d{2}$/.test(o.inicio) ? o.inicio : '', meta: Number(o.meta) || 0, status: o.status === 'concluida' ? 'concluida' : 'aberta', obs: String(o.obs || ''), em: String(o.em || ''), tipo: o.tipo === 'cnc' ? 'cnc' : 'corte', maquina: ['cnc', 'cnc2'].includes(o.maquina) ? o.maquina : 'ambas' })) : [];
+  S.ordens = Array.isArray(STATE.ordens) ? STATE.ordens.filter((o) => o && o.id && Number(o.lotes) > 0).map((o) => ({ id: String(o.id), num: Number(o.num) || 0, mat: typeof o.mat === 'string' ? o.mat : '', material: String(o.material || ''), fabricante: String(o.fabricante || ''), medida: String(o.medida || ''), lotes: Number(o.lotes), chapas_por_lote: Number(o.chapas_por_lote) || 0, pecas_por_chapa: Number(o.pecas_por_chapa) || 0, pecas_por_pacote: Number(o.pecas_por_pacote) || 0, processo: o.processo === 'direto' ? 'direto' : 'cnc', secc: ['secc1', 'secc2'].includes(o.secc) ? o.secc : 'ambas', nome: String(o.nome || ''), pos: Number.isFinite(Number(o.pos)) && o.pos !== null && o.pos !== '' ? Number(o.pos) : null, inicio: /^\d{4}-\d{2}-\d{2}$/.test(o.inicio) ? o.inicio : '', meta: Number(o.meta) || 0, status: o.status === 'concluida' ? 'concluida' : 'aberta', obs: String(o.obs || ''), em: String(o.em || ''), tipo: o.tipo === 'cnc' ? 'cnc' : 'corte', maquina: ['cnc', 'cnc2'].includes(o.maquina) ? o.maquina : 'ambas', ...(/^\d{4}-\d{2}-\d{2}$/.test(o.fim) ? { fim: o.fim } : {}), ...(o.fin_obs ? { fin_obs: String(o.fin_obs) } : {}), ...(o.fin_falta ? { fin_falta: String(o.fin_falta) } : {}) })) : [];
   S.baixasAll = S.baixas; delete S.baixas;
   Object.defineProperty(S, 'baixas', { get() { return S.baixasAll.filter((b) => (b.ordem || 'base') === S.ordSel); } });
   S.ordSel = (() => { let v = null; try { v = sessionStorage.getItem('cu-ord'); } catch (e) {} if (v === 'base' || S.ordens.some((o) => o.id === v)) return v; const ab = S.ordens.filter((o) => o.status !== 'concluida').sort((a, b) => b.num - a.num); return ab.length ? ab[0].id : 'base'; })();
@@ -2527,7 +2529,7 @@ const MARKUP = `
       add(cP ? `${nf1.format(Math.min(uP, s.tot))} de ${nf1.format(s.tot)} pacotes usinados` : `${nf0.format(s.cutCh)} de ${nf0.format(s.tot)} chapas`);
       add(nf1.format(cP ? uP : s.pac));
       const concl = isConcl(o);
-      const stt = mkEl('span', 'tag ' + (concl ? 't-proc-direto' : 't-cur'), concl ? 'Concluído' : 'Aberto'); stt.style.marginLeft = '0'; add(stt);
+      const stt = mkEl('span', 'tag ' + (concl ? 't-proc-direto' : 't-cur'), concl ? (o && o.fim ? 'Finalizado ' + o.fim.slice(8, 10) + '/' + o.fim.slice(5, 7) : 'Concluído') : 'Aberto'); stt.style.marginLeft = '0'; const stc = add(stt); if (o && o.fin_falta) { const r = mkEl('div', 'reg', 'Faltou ' + o.fin_falta + (o.fin_obs ? ' · ' + o.fin_obs : '')); stc.append(r); }
       const act = add(''); act.style.minWidth = '120px';
       const btn = (t, cls, fn) => { const b = mkEl('button', cls, t); b.type = 'button'; b.style.margin = '2px 0 2px 6px'; b.onclick = fn; act.append(b); return b; };
       btn('Ver', 'btn-ghost', () => { selOrd(o ? o.id : 'base'); show('painel'); });
@@ -2536,7 +2538,8 @@ const MARKUP = `
           const yb = btn('Excluir', 'btn-danger', async () => { yb.disabled = true; const ok = await save((st) => { st.ordens = st.ordens.filter((z) => z.id !== o.id); }, $('ordMsg'), 'Pedido excluído.'); if (!ok) yb.disabled = false; });
           btn('Cancelar', 'btn-ghost', () => { S.confirmOrd = null; render(); });
         } else {
-          if (!(o.status !== 'concluida' && s.done)) btn(o.status === 'concluida' ? 'Reabrir' : 'Concluir', 'btn-ghost', async () => { await save((st) => { const z = st.ordens.find((q) => q.id === o.id); if (z) z.status = z.status === 'concluida' ? 'aberta' : 'concluida'; }, $('ordMsg'), o.status === 'concluida' ? 'Pedido reaberto.' : 'Pedido concluído.'); });
+          if (o.status === 'concluida') btn('Reabrir', 'btn-ghost', async () => { await save((st) => { const z = st.ordens.find((q) => q.id === o.id); if (z) { z.status = 'aberta'; delete z.fim; delete z.fin_obs; delete z.fin_falta; } }, $('ordMsg'), 'Pedido reaberto.'); });
+          else if (!s.done) btn('Finalizar pedido', 'btn-sec', () => abrirFin(o));
           if (!s.n) btn('Excluir', 'btn-ghost', () => { S.confirmOrd = o.id; render(); });
         }
       }
@@ -2546,6 +2549,42 @@ const MARKUP = `
     if (!nH) emptyRow(tbH, 9, 'Nenhum pedido concluído ainda.');
     $('ordAtC').textContent = nA ? `${nA} pedido${nA > 1 ? 's' : ''}` : '';
     $('ordHC').textContent = nH ? `${nH} pedido${nH > 1 ? 's' : ''}` : '';
+  }
+
+  // ===== Finalizar pedido que não foi concluído (o que faltou fica registrado)
+  function abrirFin(o) {
+    let d = $('dFin');
+    if (!d) {
+      d = document.createElement('dialog'); d.className = 'sheet'; d.id = 'dFin'; d.setAttribute('aria-labelledby', 'dFinT');
+      d.innerHTML = `<form id="fFin" novalidate><div class="sheet-h"><div><h2 id="dFinT">Finalizar pedido</h2><p class="hint" id="finSub"></p></div>
+        <button type="button" class="xbtn" id="dFinX" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="fin-box"><div><span>Feito</span><b id="finFeito"></b></div><div><span>Faltou</span><b id="finFalta"></b></div></div>
+        <p class="hint" style="margin:0">O pedido sai dos ativos e vai para o histórico. O que faltou fica registrado e não entra mais na fila. Se precisar, dá para reabrir depois.</p>
+        <div class="sgrid"><label class="f">Finalizado em<input type="date" id="finData"></label>
+        <label class="f span2">Motivo (opcional)<input type="text" id="finObs" maxlength="200" placeholder="Ex.: material acabou, meta não batida no dia"></label></div>
+        <p class="msg" id="finMsg" role="status"></p>
+        <div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap"><button type="button" class="btn-ghost" id="finNo">Cancelar</button><button type="submit" class="btn" id="finBtn">Finalizar pedido</button></div></form>`;
+      document.body.append(d);
+      $('dFinX').onclick = () => d.close(); $('finNo').onclick = () => d.close();
+      $('fFin').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const id = d.dataset.ord, data = $('finData').value, obs = $('finObs').value.trim().slice(0, 200), falta = d.dataset.falta;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) { $('finMsg').className = 'msg err'; $('finMsg').textContent = 'Informe a data.'; return; }
+        $('finBtn').disabled = true;
+        const ok = await save((st) => { const z = st.ordens.find((q) => q.id === id); if (z) { z.status = 'concluida'; z.fim = data; if (falta) z.fin_falta = falta; if (obs) z.fin_obs = obs; else delete z.fin_obs; } }, $('finMsg'), 'Pedido finalizado.');
+        $('finBtn').disabled = false;
+        if (ok) d.close();
+      });
+    }
+    const s = ordStats(o), cP = isCncP(o);
+    let feito, falta;
+    if (cP) { const u = usiPcOf(o) / pppOf(o); feito = `${nf1.format(Math.min(u, s.tot))} de ${nf1.format(s.tot)} pacotes`; falta = `${nf1.format(Math.max(0, s.tot - u))} pacotes`; }
+    else { const cpl = cplOf(o); feito = `${nf1.format(s.cutCh / cpl)} de ${nf1.format(s.tot / cpl)} lotes (${nf0.format(s.cutCh)} chapas)`; falta = `${nf1.format(Math.max(0, (s.tot - s.cutCh) / cpl))} lotes (${nf0.format(Math.max(0, s.tot - s.cutCh))} chapas)`; }
+    d.dataset.ord = o.id; d.dataset.falta = falta;
+    $('finSub').textContent = `${nomeOf(o)} · ${[o.material, o.medida].filter(Boolean).join(' · ')}`;
+    $('finFeito').textContent = feito; $('finFalta').textContent = falta;
+    $('finData').value = todayISO(); $('finObs').value = ''; $('finMsg').textContent = ''; $('finMsg').className = 'msg';
+    d.showModal();
   }
   async function swapPos(a, b) {
     const pa = posOf(a), pb = posOf(b);
