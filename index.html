@@ -531,6 +531,36 @@ body.opmode .main { padding: 0; gap: 0; }
 .usr-mq { display: flex; flex-wrap: wrap; gap: 6px; } .usr-mq span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 2px solid var(--line); background: #fff; font-weight: 700; cursor: pointer; }
 .usr-dest { display: flex; flex-direction: column; gap: 2px; background: #fff; border-radius: 12px; padding: 10px 12px; } .usr-dest span { font-size: .7rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); } .usr-dest b { color: var(--navy); }
 .usr-ft { display: flex; gap: 8px; flex-wrap: wrap; } .usr-ft .btn { flex: 1; } #uAtv { color: var(--bad); }
+
+/* ===== Celular: tela cheia, sem bordas, com cara de aplicativo */
+@media (max-height: 760px) { .bcard img { width: 64px; height: 64px; } .bcard .bind, .bcard .bsub { display: none; } .bcard h1 { font-size: 1.3rem; } .bpad button { height: 54px; } .bcard form, .bcard .bbox { padding: 16px; } }
+:root { padding-top: 0 !important; padding-bottom: 0 !important; }
+#boot *, #boot *::before, #boot *::after { box-sizing: border-box; }
+#boot { padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.bcard { gap: 14px; }
+.bcard img { width: 84px; height: 84px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+.bcard .bind { margin-top: 4px; margin-bottom: -8px; }
+.bcard .bsub { margin-top: -10px; margin-bottom: 6px; }
+.blog { gap: 12px; }
+.bops .bop { width: 100%; }
+#bPinBox .hint { text-align: center; }
+.bpad { grid-template-columns: repeat(3, minmax(0, 76px)); justify-content: center; width: 100%; }
+.bpinh b { flex: 1; text-align: left; }
+@media (max-width: 860px) {
+  html, body { background: #eef3f9; }
+  .outer { padding: 0 !important; }
+  .app { border-radius: 0; box-shadow: none; min-height: 100dvh; }
+  .side { padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 12px max(14px, env(safe-area-inset-left)); gap: 12px; position: sticky; top: 0; z-index: 30; }
+  .brand { gap: 10px; align-items: center; }
+  .logo { width: 40px; height: 40px; }
+  .nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding-inline: 14px; scroll-padding-inline: 14px; -webkit-overflow-scrolling: touch; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { flex: none; min-height: 40px; }
+  .conta { order: -1; position: absolute; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); padding: 0; background: transparent; gap: 8px; }
+  .conta span { display: none; }
+  .main { padding: 16px max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+  body.opmode .op-h { padding-top: max(8px, env(safe-area-inset-top)); }
+}
 </style>
 </head>
 <body>
