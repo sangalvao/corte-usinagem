@@ -665,7 +665,7 @@ const MARKUP = `
       <a href="#ordens" data-go="ordens"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5h.01M4 12h.01M4 19h.01" stroke-width="3" stroke-linecap="round"/></svg>Pedidos</a>
       <a href="#diario" data-go="diario"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plano por dia</a>
       <a href="#relatorio" data-go="relatorio"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Relatório do dia</a>
-      <a href="#historico" data-go="historico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Baixas lançadas</a>
+      
       <a href="#tv" data-go="tv"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Modo TV</a>
       <h3>Configuração</h3>
       <a href="#params" data-go="params"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Parâmetros</a>
@@ -1120,6 +1120,17 @@ const MARKUP = `
       <div class="pgrid" id="lanCards"></div>
     </section>
 
+    <section class="card" id="historico" data-view="lancar" hidden>
+        <div class="card-h"><h2>Histórico de baixas</h2><span class="hint" id="hCount"></span></div>
+        <div class="seg" id="hFil" role="tablist" aria-label="Filtrar por máquina"></div>
+        <div class="tbox">
+          <table>
+            <thead><tr><th>Data</th><th>Máquina</th><th style="text-align:left">Pedido</th><th>Quantidade</th><th>Peças</th><th style="text-align:left">Observação</th><th id="thAcao"></th></tr></thead>
+            <tbody id="tHist"></tbody>
+          </table>
+        </div>
+      </section>
+
     <dialog class="sheet lan" id="dLan" aria-labelledby="dLanT">
       <form id="fBaixa" novalidate>
         <div class="sheet-h">
@@ -1155,17 +1166,6 @@ const MARKUP = `
           </table>
         </div>
         <p class="hint">Saldo usinagem = usinado real acumulado (CNC 1, CNC 2 e manual) menos o plano acumulado até o dia, em pacotes. Negativo é atraso.</p>
-      </section>
-
-      <section class="card" id="historico" data-view="historico" hidden>
-        <div class="card-h"><h2>Baixas lançadas</h2><span class="hint" id="hCount"></span></div>
-        <div class="seg" id="hFil" role="tablist" aria-label="Filtrar por máquina"></div>
-        <div class="tbox">
-          <table>
-            <thead><tr><th>Data</th><th>Máquina</th><th style="text-align:left">Pedido</th><th>Quantidade</th><th>Peças</th><th style="text-align:left">Observação</th><th id="thAcao"></th></tr></thead>
-            <tbody id="tHist"></tbody>
-          </table>
-        </div>
       </section>
 
     <section class="tv" data-view="tv" hidden>
@@ -3263,6 +3263,7 @@ const MARKUP = `
   try { const v = sessionStorage.getItem('cu-view'); if (v && VIEWS[v]) curView = v; } catch (e) {}
   { const h = location.hash.slice(1); if (VIEWS[h]) curView = h; }
   function show(v, user) {
+    if (v === 'historico') v = 'lancar';
     if (!VIEWS[v] || (v === 'lancar' && !S.canWrite)) v = 'painel';
     if (window.__IMB && window.__IMB.papel === 'operador') v = 'op';
     else if (window.__IMB && window.__IMB.papel === 'tv') v = 'tv';
