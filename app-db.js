@@ -140,64 +140,102 @@
 
   // ===== Usuários (só gestor)
   const slug = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '').slice(0, 30) || 'operador';
+  const X_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const iniciais = (n) => String(n || '?').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
+  const maqTxt = (u) => (u.maquinas.length ? u.maquinas.map((m) => MAQ[m] || m).join(', ') : 'Todas as máquinas');
+  let users = [], atual = null, filtro = 'todos';
+  function mkDialog(id, cls, html) {
+    let d = $(id); if (d) return d;
+    d = document.createElement('dialog'); d.id = id; d.className = cls; d.innerHTML = html;
+    document.body.append(d);
+    for (const b of d.querySelectorAll('[data-fechar]')) b.onclick = () => d.close();
+    return d;
+  }
   async function abrirUsuarios() {
-    let d = $('dUsr');
-    if (!d) {
-      d = document.createElement('dialog'); d.id = 'dUsr'; d.className = 'sheet wide usr';
-      d.innerHTML = `<div class="mi"><div class="sheet-h"><div><h2>Usuários</h2><p class="hint" id="uRes"></p></div><button type="button" class="xbtn" id="uX" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-        <div class="usr-g"><div class="tbox"><table><thead><tr><th style="text-align:left">Nome</th><th style="text-align:left">Papel</th><th style="text-align:left">Entra com</th><th style="text-align:left">Máquinas</th><th style="text-align:left">Situação</th><th></th></tr></thead><tbody id="uList"></tbody></table></div>
-        <form id="uForm" class="usr-f" novalidate><div class="usr-fh"><b id="uTit">Novo usuário</b><button type="button" class="btn-sec" id="uNovo">+ Novo</button></div>
-          <label class="f">Nome<input id="uNome" maxlength="60" required></label>
-          <fieldset><legend>Papel</legend><div class="usr-pp" id="uPapel"></div></fieldset>
-          <div id="uOp"><label class="f">PIN de 4 números<input id="uPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off"><span class="hint" id="uPinH">O operador digita no computador da máquina para entrar.</span></label>
-            <fieldset><legend>Pode operar</legend><div class="usr-mq" id="uMaq"></div></fieldset></div>
-          <div id="uEm"><label class="f">E-mail<input id="uEmail" type="email" autocomplete="off"></label>
-            <label class="f">Senha <span id="uSenhaL">inicial</span><input id="uSenha" type="text" autocomplete="off" minlength="6"><span class="hint" id="uSenhaH">Mínimo 6 caracteres.</span></label></div>
-          <div class="usr-dest"><span>Ao entrar, vai direto para</span><b id="uDest"></b></div>
-          <p class="msg" id="uMsg" role="status"></p>
-          <div class="usr-ft"><button class="btn" type="submit" id="uBtn">Salvar usuário</button><button class="btn-sec" type="button" id="uAtv"></button></div>
-        </form></div></div>`;
-      document.body.append(d);
-      $('uX').onclick = () => d.close();
-      $('uPapel').innerHTML = Object.entries(PAPEIS).map(([k, p]) => `<label><input type="radio" name="uPapel" value="${k}"><span><b>${p.nome}</b><small>${p.desc}</small></span></label>`).join('');
-      $('uMaq').innerHTML = Object.entries(MAQ).map(([k, n]) => `<label><input type="checkbox" value="${k}"><span>${n}</span></label>`).join('');
-      $('uPapel').addEventListener('change', papelUi);
-      $('uNovo').onclick = () => editar(null);
-      $('uForm').addEventListener('submit', salvarUsuario);
-      $('uAtv').onclick = alternarAtivo;
-    }
+    const d = mkDialog('dUsr', 'sheet wide usr', `<div class="mi"><div class="sheet-h"><div><h2>Usuários</h2><p class="hint" id="uRes"></p></div>
+      <div class="usr-hb"><button type="button" class="btn" id="uNovo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Novo usuário</button>
+      <button type="button" class="xbtn" data-fechar aria-label="Fechar">${X_SVG}</button></div></div>
+      <div class="usr-fil" role="group" aria-label="Filtrar por papel" id="uFil"></div>
+      <p class="msg" id="uMsgL" role="status"></p>
+      <div class="cracha-g" id="uCards"></div></div>`);
+    $('uNovo').onclick = () => abrirForm(null);
     d.showModal();
     await listar();
-    editar(null);
   }
-  let users = [], atual = null;
+  async function listar() {
+    const { data, error } = await sb.from('membros').select('email, nome, papel, maquinas, ativo').order('nome');
+    if (error) { say('Não foi possível carregar os usuários: ' + error.message, true, $('uMsgL')); return; }
+    users = (data || []).map((u) => Object.assign({}, u, { papel: papelDe(u.papel), maquinas: u.maquinas || [], ativo: u.ativo !== false }));
+    desenhar();
+  }
+  function desenhar() {
+    $('uRes').textContent = `${users.filter((u) => u.ativo).length} ativos · ${users.filter((u) => u.ativo && u.papel === 'operador').length} operadores`;
+    const fil = [['todos', 'Todos'], ['gestor', 'Gestores'], ['supervisor', 'Supervisores'], ['operador', 'Operadores'], ['tv', 'TV']];
+    $('uFil').innerHTML = fil.map(([k, n]) => { const c = k === 'todos' ? users.length : users.filter((u) => u.papel === k).length; return `<button type="button" data-f="${k}" aria-pressed="${filtro === k}">${n} <span>${c}</span></button>`; }).join('');
+    for (const b of $('uFil').querySelectorAll('button')) b.onclick = () => { filtro = b.dataset.f; desenhar(); };
+    const lista = users.filter((u) => filtro === 'todos' || u.papel === filtro).sort((a, b) => (b.ativo - a.ativo) || (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
+    $('uCards').innerHTML = lista.length ? lista.map((u) => `<button type="button" class="cracha cr-${u.papel}${u.ativo ? '' : ' off'}" data-e="${esc(u.email)}" aria-label="${esc(u.nome || u.email)}, ${esc((PAPEIS[u.papel] || {}).nome || u.papel)}${u.ativo ? '' : ', desativado'}">
+        <span class="cr-top"><i class="cr-furo"></i><small>Industrial Madeiras do Brasil</small></span>
+        <span class="cr-av">${esc(iniciais(u.nome || u.email))}</span>
+        <b class="cr-nome">${esc(u.nome || u.email)}</b>
+        <span class="cr-papel">${esc((PAPEIS[u.papel] || {}).nome || u.papel)}</span>
+        <span class="cr-info">${u.papel === 'operador' ? esc(maqTxt(u)) : esc(u.email)}</span>
+        ${u.ativo ? '' : '<span class="cr-off">Desativado</span>'}${u.email === me.email ? '<span class="cr-voce">Você</span>' : ''}
+      </button>`).join('') : '<p class="hint">Nenhum usuário nesse filtro.</p>';
+    for (const b of $('uCards').querySelectorAll('.cracha')) b.onclick = () => abrirFicha(users.find((x) => x.email === b.dataset.e));
+  }
+  function abrirFicha(u) {
+    if (!u) return; atual = u;
+    const d = mkDialog('dUsrF', 'sheet usr-ficha', `<div class="mi"><div class="sheet-h"><div></div><button type="button" class="xbtn" data-fechar aria-label="Fechar">${X_SVG}</button></div>
+      <div id="fCracha"></div><dl class="ficha-dl" id="fDl"></dl><p class="msg" id="fMsg" role="status"></p>
+      <div class="ficha-ft"><button type="button" class="btn-ghost" id="fAtv"></button><button type="button" class="btn" id="fEdit">Editar</button></div></div>`);
+    const P = PAPEIS[u.papel] || { nome: u.papel, destino: '—' };
+    $('fCracha').innerHTML = `<div class="cracha big cr-${u.papel}${u.ativo ? '' : ' off'}"><span class="cr-top"><i class="cr-furo"></i><small>Industrial Madeiras do Brasil</small></span>
+      <span class="cr-av">${esc(iniciais(u.nome || u.email))}</span><b class="cr-nome">${esc(u.nome || u.email)}</b><span class="cr-papel">${esc(P.nome)}</span></div>`;
+    const linhas = [['Papel', `${P.nome} · ${P.desc || ''}`], ['Entra com', u.papel === 'operador' ? 'Nome e PIN de 4 números' : `E-mail e senha · ${u.email}`]];
+    if (u.papel === 'operador') linhas.push(['Pode operar', maqTxt(u)]);
+    linhas.push(['Ao entrar, vai para', P.destino], ['Situação', u.ativo ? 'Ativo' : 'Desativado — não consegue entrar']);
+    $('fDl').innerHTML = linhas.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+    say('', false, $('fMsg'));
+    $('fAtv').hidden = u.email === me.email; $('fAtv').textContent = u.ativo ? 'Desativar' : 'Reativar'; $('fAtv').classList.toggle('danger', u.ativo);
+    $('fAtv').onclick = alternarAtivo;
+    $('fEdit').onclick = () => { d.close(); abrirForm(u); };
+    if (!d.open) d.showModal();
+  }
   const mm = (k) => document.querySelector(`#uPapel input[value="${k}"]`);
   function papelUi() {
     const p = (document.querySelector('#uPapel input:checked') || {}).value || 'operador';
     $('uOp').hidden = p !== 'operador'; $('uEm').hidden = p === 'operador';
     $('uDest').textContent = PAPEIS[p].destino;
   }
-  async function listar() {
-    const { data, error } = await sb.from('membros').select('email, nome, papel, maquinas, ativo').order('nome');
-    if (error) { say('Não foi possível carregar os usuários: ' + error.message, true, $('uMsg')); return; }
-    users = (data || []).map((u) => Object.assign({}, u, { papel: papelDe(u.papel), maquinas: u.maquinas || [], ativo: u.ativo !== false }));
-    $('uRes').textContent = `${users.filter((u) => u.ativo).length} ativos · ${users.filter((u) => u.ativo && u.papel === 'operador').length} operadores`;
-    $('uList').innerHTML = users.map((u, i) => `<tr${u.ativo ? '' : ' class="off"'}><td style="text-align:left"><b>${esc(u.nome || u.email)}</b></td><td style="text-align:left"><span class="pp pp-${u.papel}">${esc((PAPEIS[u.papel] || {}).nome || u.papel)}</span></td>
-      <td style="text-align:left">${u.papel === 'operador' ? 'PIN' : esc(u.email)}</td><td style="text-align:left">${u.papel === 'operador' ? esc(u.maquinas.map((m) => MAQ[m] || m).join(', ') || 'Todas') : '—'}</td>
-      <td style="text-align:left">${u.ativo ? '<span class="st ok">Ativo</span>' : '<span class="st">Desativado</span>'}</td><td><button type="button" class="btn-sec" data-i="${i}">Editar</button></td></tr>`).join('');
-    for (const b of $('uList').querySelectorAll('button[data-i]')) b.onclick = () => editar(users[Number(b.dataset.i)]);
-  }
-  function editar(u) {
+  function abrirForm(u) {
+    const d = mkDialog('dUsrE', 'sheet usr-form', `<form id="uForm" novalidate><div class="sheet-h"><div><h2 id="uTit">Novo usuário</h2><p class="hint" id="uSub"></p></div><button type="button" class="xbtn" data-fechar aria-label="Fechar">${X_SVG}</button></div>
+        <label class="f">Nome<input id="uNome" maxlength="60" required autocomplete="off"></label>
+        <fieldset><legend>Papel</legend><div class="usr-pp" id="uPapel"></div></fieldset>
+        <div id="uOp" class="usr-sec"><label class="f">PIN de 4 números<input id="uPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off"><span class="hint" id="uPinH"></span></label>
+          <fieldset><legend>Pode operar</legend><div class="usr-mq" id="uMaq"></div><span class="hint">Sem nenhuma marcada, ele pode escolher qualquer máquina.</span></fieldset></div>
+        <div id="uEm" class="usr-sec"><label class="f">E-mail<input id="uEmail" type="email" autocomplete="off"></label>
+          <label class="f">Senha <span id="uSenhaL">inicial</span><input id="uSenha" type="text" autocomplete="off" minlength="6"><span class="hint" id="uSenhaH"></span></label></div>
+        <div class="usr-dest"><span>Ao entrar, vai direto para</span><b id="uDest"></b></div>
+        <p class="msg" id="uMsg" role="status"></p>
+        <div class="ficha-ft"><button type="button" class="btn-ghost" data-fechar>Cancelar</button><button class="btn" type="submit" id="uBtn">Salvar usuário</button></div></form>`);
+    if (!$('uPapel').children.length) {
+      $('uPapel').innerHTML = Object.entries(PAPEIS).map(([k, p]) => `<label><input type="radio" name="uPapel" value="${k}"><span><b>${p.nome}</b><small>${p.desc}</small></span></label>`).join('');
+      $('uMaq').innerHTML = Object.entries(MAQ).map(([k, n]) => `<label><input type="checkbox" value="${k}"><span>${n}</span></label>`).join('');
+      $('uPapel').addEventListener('change', papelUi);
+      $('uForm').addEventListener('submit', salvarUsuario);
+    }
     atual = u; say('', false, $('uMsg'));
     $('uTit').textContent = u ? 'Editar usuário' : 'Novo usuário';
+    $('uSub').textContent = u ? (u.nome || u.email) : 'Cadastre quem vai usar o sistema.';
     $('uNome').value = u ? (u.nome || '') : '';
     (mm(u ? u.papel : 'operador') || mm('operador')).checked = true;
     $('uPin').value = ''; $('uPinH').textContent = u ? 'Deixe em branco para manter o PIN atual.' : 'O operador digita no computador da máquina para entrar.';
     for (const c of $('uMaq').querySelectorAll('input')) c.checked = !!(u && u.maquinas.includes(c.value));
     $('uEmail').value = u && u.papel !== 'operador' ? u.email : ''; $('uEmail').disabled = !!u;
     $('uSenha').value = ''; $('uSenhaL').textContent = u ? 'nova (opcional)' : 'inicial'; $('uSenhaH').textContent = u ? 'Deixe em branco para manter a senha atual.' : 'Mínimo 6 caracteres.';
-    $('uAtv').hidden = !u || u.email === me.email; $('uAtv').textContent = u && !u.ativo ? 'Reativar' : 'Desativar';
-    papelUi(); $('uNome').focus();
+    papelUi(); $('uBtn').disabled = false;
+    d.showModal(); $('uNome').focus();
   }
   async function salvarUsuario(ev) {
     ev.preventDefault();
@@ -221,16 +259,20 @@
     const { error } = await sb.rpc('salvar_usuario', { p_email: email, p_nome: nome, p_papel: papel, p_maquinas: papel === 'operador' ? maqs : [], p_ativo: atual ? atual.ativo : true, p_senha: senha });
     $('uBtn').disabled = false;
     if (error) { say('Não foi possível salvar: ' + error.message, true, m); return; }
-    say(atual ? 'Usuário atualizado.' : `Usuário criado. ${papel === 'operador' ? 'Ele já pode entrar com o nome e o PIN.' : 'Ele já pode entrar com o e-mail e a senha.'}`, false, m);
+    const novo = !atual;
+    $('dUsrE').close();
     await listar();
-    const u = users.find((x) => x.email === email); if (u) { atual = u; $('uTit').textContent = 'Editar usuário'; $('uEmail').disabled = true; $('uAtv').hidden = u.email === me.email; $('uAtv').textContent = u.ativo ? 'Desativar' : 'Reativar'; $('uPin').value = ''; $('uSenha').value = ''; }
+    say(novo ? `${nome} cadastrado. ${papel === 'operador' ? 'Já pode entrar com o nome e o PIN.' : 'Já pode entrar com o e-mail e a senha.'}` : `${nome} atualizado.`, false, $('uMsgL'));
+    const u = users.find((x) => x.email === email); if (u && !novo) abrirFicha(u);
   }
   async function alternarAtivo() {
     if (!atual) return;
+    $('fAtv').disabled = true;
     const { error } = await sb.rpc('salvar_usuario', { p_email: atual.email, p_nome: atual.nome, p_papel: atual.papel, p_maquinas: atual.maquinas, p_ativo: !atual.ativo, p_senha: null });
-    if (error) { say('Não foi possível alterar: ' + error.message, true, $('uMsg')); return; }
-    const em = atual.email; await listar(); editar(users.find((x) => x.email === em) || null);
-    say(atual && atual.ativo ? 'Usuário reativado.' : 'Usuário desativado. Ele não consegue mais entrar; as baixas antigas continuam no histórico.', false, $('uMsg'));
+    $('fAtv').disabled = false;
+    if (error) { say('Não foi possível alterar: ' + error.message, true, $('fMsg')); return; }
+    const em = atual.email; await listar(); const u = users.find((x) => x.email === em);
+    if (u) { abrirFicha(u); say(u.ativo ? 'Usuário reativado.' : 'Usuário desativado. Ele não consegue mais entrar; as baixas antigas continuam no histórico.', false, $('fMsg')); }
   }
 
   // ===== Login: operador (nome + PIN) ou e-mail e senha
