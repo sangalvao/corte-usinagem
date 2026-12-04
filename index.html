@@ -606,6 +606,16 @@ button.cracha:focus-visible { outline: 3px solid var(--blue); outline-offset: 2p
 .usr-form form { padding: 22px; display: flex; flex-direction: column; gap: 16px; }
 .usr-sec { display: flex; flex-direction: column; gap: 14px; } .usr-sec[hidden] { display: none; }
 @media (max-width: 520px) { .cracha-g { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .ficha-dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; } .usr-hb .btn { padding-inline: 12px; } }
+
+/* ===== Peças por material */
+.pclist { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.pcrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--app); border-radius: 12px; padding: 8px 10px; border: 2px solid transparent; }
+.pcrow.on { border-color: var(--purple); }
+.pcrow b { font-size: .9rem; } .pcrow span { flex: 1; min-width: 200px; font-size: .78rem; color: var(--muted); }
+.pcadd { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; align-items: end; }
+.pcadd .btn-sec { min-height: 44px; }
+.chk { display: flex; align-items: flex-start; gap: 8px; font-size: .85rem; color: var(--fg); cursor: pointer; }
+.chk[hidden] { display: none; } .chk input { width: 18px; height: 18px; margin-top: 1px; flex: none; }
 </style>
 </head>
 <body>
@@ -903,6 +913,19 @@ const MARKUP = `
               <label class="f">Observação (opcional)<input id="kObs" maxlength="140" placeholder="Ex.: chapa crua"></label>
             </div>
           </fieldset>
+          <fieldset>
+            <legend>Peças cortadas deste material</legend>
+            <p class="hint" style="margin:0 0 8px">Cada medida de peça tem o seu rendimento e a sua meta. No pedido você só escolhe a peça.</p>
+            <div class="pclist" id="kPecas"></div>
+            <div class="pcadd">
+              <label class="f">Medida da peça<input id="kPMed" maxlength="40" placeholder="Ex.: 600x400"></label>
+              <label class="f">Peças por chapa<input type="number" id="kPPpc" min="1" step="1" inputmode="numeric"></label>
+              <label class="f">Peças por pacote<input type="number" id="kPPpp" min="1" step="1" inputmode="numeric"></label>
+              <label class="f">Meta (lotes/dia)<input type="number" id="kPMeta" min="0.1" step="any" inputmode="decimal"></label>
+              <label class="f">Depois do corte<select id="kPProc"><option value="direto">Acabados</option><option value="cnc">Vai para CNC</option></select></label>
+              <button type="button" class="btn-sec" id="kPAdd">Adicionar peça</button>
+            </div>
+          </fieldset>
           <div class="sum" id="kSum"></div>
           <p class="msg" id="kMsg" role="status"></p>
           <div class="sheet-f"><button type="button" class="btn-sec" id="kNovo" hidden>Cancelar edição</button><button class="btn" type="submit" id="kBtn">Salvar material</button></div>
@@ -1056,7 +1079,8 @@ const MARKUP = `
             <legend>Material</legend>
             <div class="sgrid">
               <label class="f span2">Material em estoque<select id="oMat"></select></label>
-              <label class="f span2">Medida<input id="oMed" maxlength="40" placeholder="Ex.: 2100 × 800"></label>
+              <label class="f span2">Peça cortada<select id="oPeca"></select></label>
+              <label class="f span2">Medida da peça<input id="oMed" maxlength="40" placeholder="Ex.: 2100 × 800"></label>
             </div>
           </fieldset>
           <fieldset>
@@ -1067,11 +1091,13 @@ const MARKUP = `
               <label class="f" id="oCplL">Chapas por lote<input type="number" id="oCpl" min="1" step="1" inputmode="numeric"></label>
               <label class="f">Peças por chapa<input type="number" id="oPpc" min="1" step="1" inputmode="numeric"></label>
               <label class="f"><span id="oPppL">Peças por pacote (calculado)</span><input type="number" id="oPpp" min="1" step="1" inputmode="numeric"></label>
+              <label class="f">Meta da seccionadora (lotes/dia)<input type="number" id="oMeta" min="0.1" step="any" inputmode="decimal" placeholder="Ex.: 8"></label>
               <label class="f">Depois do corte<select id="oProc"><option value="cnc">Aguarda CNC (estoque de cortados)</option><option value="direto">Pronto (estoque de acabados)</option></select></label>
               <label class="f">Início<input type="date" id="oIni"></label>
               <label class="f">Observação (opcional)<input id="oObs" maxlength="140" placeholder="Ex.: cliente X"></label>
             </div>
           </fieldset>
+          <label class="chk" id="oSalvaL"><input type="checkbox" id="oSalva" checked> <span>Salvar esta peça no cadastro do material (da próxima vez ela já aparece na lista)</span></label>
           <div class="sum" id="oSum"></div>
           <p class="msg" id="oMsgD" role="status"></p>
           <div class="sheet-f"><button type="button" class="btn-sec" id="dOrdC">Cancelar</button><button class="btn" type="submit" id="ordBtn">Lançar pedido</button></div>
@@ -1195,7 +1221,7 @@ const MARKUP = `
           <label class="f">Peças por chapa<input type="number" id="pPecas" min="1" step="1"></label>
           <label class="f">Peças por pacote<input type="number" id="pPac" min="1" step="1"></label>
           <label class="f">Seccionadoras<input type="number" id="pSecc" min="1" step="1"></label>
-          <label class="f">Lotes/dia por seccionadora<input type="number" id="pRitmo" min="0.1" step="any"></label>
+          <label class="f">Meta padrão da seccionadora (lotes/dia, quando o pedido não tem meta)<input type="number" id="pRitmo" min="0.1" step="any"></label>
           <label class="f">Pacotes/dia CNC 1<input type="number" id="pCnc" min="0.1" step="any"></label>
           <label class="f">Pacotes/dia CNC 2<input type="number" id="pCnc2" min="0.1" step="any"></label>
           <label class="f check"><input type="checkbox" id="pCnc2On"> CNC 2 em operação</label>
@@ -1235,7 +1261,7 @@ const MARKUP = `
   S.estoque = Array.isArray(STATE.estoque) ? STATE.estoque.filter((m) => m && /^\d{4}-\d{2}-\d{2}$/.test(m.data) && ['entrada', 'saida', 'contagem'].includes(m.tipo) && Number(m.pecas) >= 0).map((m) => ({ id: String(m.id), data: m.data, tipo: m.tipo, pecas: Number(m.pecas), obs: typeof m.obs === 'string' ? m.obs : '', em: String(m.em || ''), mat: typeof m.mat === 'string' ? m.mat : '' })) : [];
   S.entradas = Array.isArray(STATE.entradas) ? STATE.entradas.filter((e) => e && /^\d{4}-\d{2}-\d{2}$/.test(e.data) && Number(e.chapas) > 0).map((e) => ({ id: String(e.id), data: e.data, chapas: Number(e.chapas), nf: typeof e.nf === 'string' ? e.nf : '', obs: typeof e.obs === 'string' ? e.obs : '', em: String(e.em || ''), material: typeof e.material === 'string' ? e.material.trim() : '', fabricante: typeof e.fabricante === 'string' ? e.fabricante.trim() : '', medida: typeof e.medida === 'string' ? e.medida.trim() : '', chapas_por_lote: Number(e.chapas_por_lote) || 0, editado: typeof e.editado === 'string' ? e.editado : '', hist: Array.isArray(e.hist) ? e.hist.filter((h) => h && h.em) : [], pecas_por_chapa: Number(e.pecas_por_chapa) || 0, pecas_por_pacote: Number(e.pecas_por_pacote) || 0, cnc: e.cnc == null ? null : !!e.cnc })) : [];
   S.saidasMat = Array.isArray(STATE.saidas_mat) ? STATE.saidas_mat.filter((m) => m && m.id && /^\d{4}-\d{2}-\d{2}$/.test(m.data) && Number(m.chapas) > 0).map((m) => ({ id: String(m.id), data: m.data, mat: String(m.mat || ''), material: String(m.material || ''), fabricante: String(m.fabricante || ''), medida: String(m.medida || ''), chapas: Number(m.chapas), chapas_por_lote: Number(m.chapas_por_lote) || 0, motivo: String(m.motivo || ''), nf: String(m.nf || ''), obs: String(m.obs || ''), em: String(m.em || '') })) : [];
-  S.materiais = Array.isArray(STATE.materiais) ? STATE.materiais.filter((m) => m && m.id && m.nome).map((m) => ({ id: String(m.id), nome: String(m.nome).trim(), fabricante: String(m.fabricante || '').trim(), medida: String(m.medida || '').trim(), chapas_por_lote: Number(m.chapas_por_lote) || 0, lotes_entrega: Number(m.lotes_entrega) || 0, obs: String(m.obs || ''), em: String(m.em || ''), editado: String(m.editado || '') })) : [];
+  S.materiais = Array.isArray(STATE.materiais) ? STATE.materiais.filter((m) => m && m.id && m.nome).map((m) => ({ id: String(m.id), nome: String(m.nome).trim(), fabricante: String(m.fabricante || '').trim(), medida: String(m.medida || '').trim(), chapas_por_lote: Number(m.chapas_por_lote) || 0, lotes_entrega: Number(m.lotes_entrega) || 0, obs: String(m.obs || ''), em: String(m.em || ''), editado: String(m.editado || ''), pecas: Array.isArray(m.pecas) ? m.pecas.filter((p) => p && Number(p.ppc) > 0).map((p) => ({ id: String(p.id || ''), medida: String(p.medida || '').slice(0, 40), ppc: Number(p.ppc) || 0, ppp: Number(p.ppp) || 0, meta: Number(p.meta) || 0, proc: p.proc === 'cnc' ? 'cnc' : 'direto' })) : [] })) : [];
   S.ocorrencias = Array.isArray(STATE.ocorrencias) ? STATE.ocorrencias.filter((o) => o && /^\d{4}-\d{2}-\d{2}$/.test(o.data) && typeof o.texto === 'string').map((o) => ({ id: String(o.id), data: o.data, tipo: String(o.tipo), maquina: String(o.maquina), min: Number(o.min) || 0, texto: o.texto, em: String(o.em || ''), ...(o.op ? { op: String(o.op) } : {}), ...(o.ini ? { ini: String(o.ini) } : {}), ...(o.fim ? { fim: String(o.fim) } : {}) })) : [];
   S.ordens = Array.isArray(STATE.ordens) ? STATE.ordens.filter((o) => o && o.id && Number(o.lotes) > 0).map((o) => ({ id: String(o.id), num: Number(o.num) || 0, mat: typeof o.mat === 'string' ? o.mat : '', material: String(o.material || ''), fabricante: String(o.fabricante || ''), medida: String(o.medida || ''), lotes: Number(o.lotes), chapas_por_lote: Number(o.chapas_por_lote) || 0, pecas_por_chapa: Number(o.pecas_por_chapa) || 0, pecas_por_pacote: Number(o.pecas_por_pacote) || 0, processo: o.processo === 'direto' ? 'direto' : 'cnc', secc: ['secc1', 'secc2'].includes(o.secc) ? o.secc : 'ambas', nome: String(o.nome || ''), pos: Number.isFinite(Number(o.pos)) && o.pos !== null && o.pos !== '' ? Number(o.pos) : null, inicio: /^\d{4}-\d{2}-\d{2}$/.test(o.inicio) ? o.inicio : '', meta: Number(o.meta) || 0, status: o.status === 'concluida' ? 'concluida' : 'aberta', obs: String(o.obs || ''), em: String(o.em || ''), tipo: o.tipo === 'cnc' ? 'cnc' : 'corte', maquina: ['cnc', 'cnc2'].includes(o.maquina) ? o.maquina : 'ambas', ...(/^\d{4}-\d{2}-\d{2}$/.test(o.fim) ? { fim: o.fim } : {}), ...(o.fin_obs ? { fin_obs: String(o.fin_obs) } : {}), ...(o.fin_falta ? { fin_falta: String(o.fin_falta) } : {}) })) : [];
   S.baixasAll = S.baixas; delete S.baixas;
@@ -1444,7 +1470,7 @@ const MARKUP = `
     const sk = Object.keys(byS).sort(), sLast = sk[sk.length - 1] || M.today, bc0 = baseCfg();
     const sFocus = byS[M.today] ? M.today : sLast, sEnd = [M.today, sLast].sort().pop();
     const sDays = []; { let d = sEnd, g = 0; while (sDays.length < 12 && g++ < 90) { if (isWork(d, bc0) || byS[d]) sDays.unshift(d); d = addDay(d, -1); } }
-    const metaSet = (d) => (isWork(d, bc0) ? { cut: bc0.seccionadoras * bc0.lotes_dia_seccionadora, cnc: bc0.pacotes_dia_cnc + (cnc2On(bc0, d) ? bc0.pacotes_dia_cnc2 : 0) } : { cut: 0, cnc: 0 });
+    const metaSet = (d) => (isWork(d, bc0) ? { cut: metaSeccDia('secc1', d) + metaSeccDia('secc2', d), cnc: bc0.pacotes_dia_cnc + (cnc2On(bc0, d) ? bc0.pacotes_dia_cnc2 : 0) } : { cut: 0, cnc: 0 });
     drawAct(Object.assign({}, M, { c: bc0 }), byS, sDays.slice(-6), sFocus);
     drawCnc(Object.assign({}, M, { c: bc0 }), byS, sDays, sFocus, metaSet);
     drawGauge(M, byS, sFocus, metaSet);
@@ -1475,7 +1501,7 @@ const MARKUP = `
   function drawAct(M, byM, ds, focus) {
     const el = $('cAct'); el.replaceChildren(); if (!ds.length) return;
     const W = Math.max(260, el.clientWidth || 320), H = 190, ml = 24, mr = 4, mt = 14, mb = 24;
-    const meta = M.c.lotes_dia_seccionadora;
+    const meta = (metaSeccDia('secc1', focus) + metaSeccDia('secc2', focus)) / 2;
     const vals = ds.map((d) => byM[d] || { secc1: 0, secc2: 0 });
     const top = niceTop(Math.max(meta * 1.2, ...vals.map((v) => Math.max(v.secc1 || 0, v.secc2 || 0))));
     const y = (v) => mt + (H - mt - mb) * (1 - v / top);
@@ -1758,12 +1784,12 @@ const MARKUP = `
     for (const b of lanc) v[b.etapa] = (v[b.etapa] || 0) + b.qtd;
     v.usi = v.cnc + v.cnc2 + v.manual;
     const work = isWork(d, bc) || lanc.length > 0;
-    const ms = work ? bc.lotes_dia_seccionadora : 0;
+    const ms1 = work ? metaSeccDia('secc1', d) : 0, ms2 = work ? metaSeccDia('secc2', d) : 0;
     const r1 = work ? bc.pacotes_dia_cnc : 0;
     const c2on = work && cnc2On(bc, d), r2 = c2on && v.cnc2 > 0 ? bc.pacotes_dia_cnc2 : 0;
     const c2nota = r2 ? '' : !cnc2On(bc, d) ? 'Em manutenção' : 'Não operou no dia';
     const oc = S.ocorrencias.filter((o) => o.data === d).sort((x, y) => x.em.localeCompare(y.em));
-    const rows = [['secc1', ms, v.secc1, 'lotes'], ['secc2', ms, v.secc2, 'lotes'], ['cnc', r1, v.cnc, 'pacotes'],
+    const rows = [['secc1', ms1, v.secc1, 'lotes'], ['secc2', ms2, v.secc2, 'lotes'], ['cnc', r1, v.cnc, 'pacotes'],
       ['cnc2', r2, v.cnc2, 'pacotes', c2nota], ['manual', 0, v.manual, 'pacotes', 'Sob demanda'], ['usi', r1 + r2, v.usi, 'pacotes']].map(([k, meta, real, un, nota]) => ({
       k, meta, real, un, nota: nota || '', ok: real >= meta - 0.05,
       just: oc.some((o) => (o.maquina === k || o.maquina === 'geral' || (k === 'usi' && isUsi(o.maquina))) && o.tipo !== 'ocorrencia'),
@@ -1771,7 +1797,7 @@ const MARKUP = `
     const chapas = lanc.filter((b) => !isUsi(b.etapa)).reduce((a, b) => a + (b.chapas > 0 ? b.chapas : b.qtd * cplOf(ordOf(b))), 0);
     const pecasCut = lanc.filter((b) => !isUsi(b.etapa)).reduce((a, b) => a + (b.chapas > 0 ? b.chapas : b.qtd * cplOf(ordOf(b))) * ppcOf(ordOf(b)), 0);
     const pecasUsi = lanc.filter((b) => isUsi(b.etapa)).reduce((a, b) => a + b.qtd * pppOf(ordOf(b)), 0);
-    return { v, rows, oc, lanc, metaCut: ms * bc.seccionadoras, metaCnc: r1 + r2, chapas, pecasCut, pecasUsi, bc };
+    return { v, rows, oc, lanc, metaCut: ms1 + ms2, metaCnc: r1 + r2, chapas, pecasCut, pecasUsi, bc };
   }
   const pecasDe = (b) => { const o = ordOf(b); return isUsi(b.etapa) ? b.qtd * pppOf(o) : (b.chapas > 0 ? b.chapas : b.qtd * cplOf(o)) * ppcOf(o); };
 
@@ -1955,7 +1981,7 @@ const MARKUP = `
       [16, 30, 36, 28, 22, 50]);
 
     ensure(12); font('normal', 7.6); col(C.mut);
-    doc.text(doc.splitTextToSize(`Metas do dia pelos Parâmetros: ${nf1.format(c.lotes_dia_seccionadora)} lotes por seccionadora; CNC 1 ${nf1.format(c.pacotes_dia_cnc)} pacotes${c.cnc2_ativo ? `; CNC 2 ${nf1.format(c.pacotes_dia_cnc2)} pacotes (só conta na meta nos dias em que operou)` : ' (CNC 2 em manutenção)'}; máquina manual sob demanda, fora da meta. Os números somam todas as baixas do dia, de todos os pedidos.`, CW), X, y);
+    doc.text(doc.splitTextToSize(`Metas do dia: seccionadoras pela meta de cada pedido cortado (padrão ${nf1.format(c.lotes_dia_seccionadora)} lotes); CNC 1 ${nf1.format(c.pacotes_dia_cnc)} pacotes${c.cnc2_ativo ? `; CNC 2 ${nf1.format(c.pacotes_dia_cnc2)} pacotes (só conta na meta nos dias em que operou)` : ' (CNC 2 em manutenção)'}; máquina manual sob demanda, fora da meta. Os números somam todas as baixas do dia, de todos os pedidos.`, CW), X, y);
     const n = doc.getNumberOfPages();
     for (let i = 1; i <= n; i++) { doc.setPage(i); font('normal', 7.5); col(C.mut); doc.text(`Relatório de produção – ${dFull(d)}`, X, 290); doc.text(`Página ${i} de ${n}`, X + CW, 290, { align: 'right' }); }
 
@@ -2238,7 +2264,30 @@ const MARKUP = `
   $('mCad').addEventListener('change', () => { $('mQtd').value = ''; cadApply(true); });
 
   const dCad = $('dCad');
-  let cadEdit = null;
+  let cadEdit = null, cadPecas = [], pcEdit = null;
+  function drawPecas() {
+    const box = $('kPecas'); box.replaceChildren();
+    if (!cadPecas.length) { box.append(mkE('p', 'hint', 'Nenhuma peça ainda. Adicione abaixo.')); }
+    for (const p of cadPecas) {
+      const r = mkE('div', 'pcrow' + (pcEdit === p.id ? ' on' : ''));
+      r.append(mkE('b', '', p.medida || 'Sem medida'), mkE('span', '', `${nf0.format(p.ppc)} peças/chapa · ${nf0.format(p.ppp)} peças/pacote · meta ${nf1.format(p.meta)} lotes/dia · ${p.proc === 'cnc' ? 'vai para CNC' : 'acabados'}`));
+      const e = mkE('button', 'btn-ghost', 'Editar'); e.type = 'button'; e.onclick = () => { pcEdit = p.id; $('kPMed').value = p.medida; $('kPPpc').value = p.ppc; $('kPPpp').value = p.ppp; $('kPMeta').value = p.meta; $('kPProc').value = p.proc; $('kPAdd').textContent = 'Atualizar peça'; drawPecas(); };
+      const x = mkE('button', 'btn-ghost', 'Remover'); x.type = 'button'; x.onclick = () => { cadPecas = cadPecas.filter((q) => q !== p); if (pcEdit === p.id) pcLimpa(); drawPecas(); };
+      r.append(e, x); box.append(r);
+    }
+  }
+  function pcLimpa() { pcEdit = null; for (const id of ['kPMed', 'kPPpc', 'kPPpp', 'kPMeta']) $(id).value = ''; $('kPProc').value = isCurMat($('kNm').value) ? 'cnc' : 'direto'; $('kPAdd').textContent = 'Adicionar peça'; }
+  $('kPAdd').addEventListener('click', () => {
+    const m = $('kMsg'); m.className = 'msg err';
+    const med = $('kPMed').value.trim().slice(0, 40), ppc = Math.round(numIn('kPPpc')), ppp = Math.round(numIn('kPPpp')), meta = numIn('kPMeta');
+    if (!(ppc > 0)) { m.textContent = 'Informe as peças por chapa.'; $('kPPpc').focus(); return; }
+    if (!(ppp > 0)) { m.textContent = 'Informe as peças por pacote.'; $('kPPpp').focus(); return; }
+    if (!(meta > 0)) { m.textContent = 'Informe a meta da seccionadora em lotes por dia.'; $('kPMeta').focus(); return; }
+    const rec = { id: pcEdit || ('p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)), medida: med, ppc, ppp, meta, proc: $('kPProc').value };
+    const i = cadPecas.findIndex((q) => q.id === rec.id); if (i >= 0) cadPecas[i] = rec; else cadPecas.push(rec);
+    m.className = 'msg'; m.textContent = 'Peça na lista. Clique em Salvar para gravar no cadastro.';
+    pcLimpa(); drawPecas();
+  });
   function cadForm(m) {
     cadEdit = m ? m.id : null;
     $('kLeg').textContent = m ? `Editando: ${m.nome}` : 'Novo material';
@@ -2246,6 +2295,9 @@ const MARKUP = `
     $('kCpl').value = m ? m.chapas_por_lote : ''; $('kLpe').value = m && m.lotes_entrega ? m.lotes_entrega : ''; $('kObs').value = m ? m.obs : '';
     $('kNovo').hidden = !m; $('kBtn').textContent = m ? 'Salvar alteração' : 'Salvar material'; $('kBtn').disabled = false;
     $('kMsg').className = 'msg'; $('kMsg').textContent = '';
+    cadPecas = m && Array.isArray(m.pecas) ? m.pecas.map((p) => Object.assign({}, p)) : [];
+    if (m && !cadPecas.length && isCurMat(m.nome)) { const bc = baseCfg(); cadPecas.push({ id: 'p' + Date.now().toString(36), medida: m.medida || '', ppc: bc.pecas_por_chapa, ppp: bc.pecas_por_pacote, meta: bc.lotes_dia_seccionadora, proc: 'cnc' }); }
+    pcLimpa(); drawPecas();
     cadSum(); drawCadList();
   }
   function cadSum() {
@@ -2259,7 +2311,7 @@ const MARKUP = `
     if (!list.length) { box.append(mkE('p', 'empty', 'Nenhum material cadastrado ainda.')); return; }
     for (const m of list) {
       const r = mkE('div', 'cadrow' + (cadEdit === m.id ? ' on' : '')); const d = mkE('div');
-      d.append(mkE('b', '', m.nome), mkE('span', '', [m.fabricante, m.medida, `${nf0.format(m.chapas_por_lote)} chapas/lote`, m.lotes_entrega ? `${nf1.format(m.lotes_entrega)} lotes por entrega` : '', m.obs].filter(Boolean).join(' · ')));
+      d.append(mkE('b', '', m.nome), mkE('span', '', [m.fabricante, m.medida, `${nf0.format(m.chapas_por_lote)} chapas/lote`, Array.isArray(m.pecas) && m.pecas.length ? `${m.pecas.length} ${m.pecas.length === 1 ? 'peça' : 'peças'}` : 'sem peças', m.lotes_entrega ? `${nf1.format(m.lotes_entrega)} lotes por entrega` : '', m.obs].filter(Boolean).join(' · ')));
       r.append(d);
       if (S.canWrite) {
         const e = mkE('button', 'btn-ghost', 'Editar'); e.type = 'button'; e.onclick = () => cadForm(m); r.append(e);
@@ -2289,7 +2341,7 @@ const MARKUP = `
     const dup = S.materiais.find((x) => x.id !== cadEdit && normM(x.nome) === normM(nome) && normM(x.fabricante) === normM(fab) && normM(x.medida) === normM(med));
     if (dup) { m.textContent = 'Este material já está cadastrado com esse fabricante e medida.'; return; }
     const agora = new Date().toISOString(), id = cadEdit || ('m' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
-    const rec = { id, nome, fabricante: fab, medida: med, chapas_por_lote: cpl, lotes_entrega: lpe > 0 ? lpe : 0, obs: $('kObs').value.trim().slice(0, 140) };
+    const rec = { id, nome, fabricante: fab, medida: med, chapas_por_lote: cpl, lotes_entrega: lpe > 0 ? lpe : 0, obs: $('kObs').value.trim().slice(0, 140), pecas: cadPecas.map((p) => Object.assign({}, p)) };
     $('kBtn').disabled = true;
     const ok = await save((st) => { st.materiais = Array.isArray(st.materiais) ? st.materiais : []; const z = st.materiais.find((q) => q.id === id); if (z) Object.assign(z, rec, { editado: agora }); else st.materiais.push(Object.assign(rec, { em: agora })); }, m, cadEdit ? 'Material atualizado.' : `${nome} cadastrado.`);
     if (!ok) $('kBtn').disabled = false;
@@ -2582,7 +2634,7 @@ const MARKUP = `
           btn('Cancelar', 'btn-ghost', () => { S.confirmOrd = null; render(); });
         } else {
           if (o.status === 'concluida') btn('Reabrir', 'btn-ghost', async () => { await save((st) => { const z = st.ordens.find((q) => q.id === o.id); if (z) { z.status = 'aberta'; delete z.fim; delete z.fin_obs; delete z.fin_falta; } }, $('ordMsg'), 'Pedido reaberto.'); });
-          else if (!s.done) btn('Finalizar pedido', 'btn-sec', () => abrirFin(o));
+          else if (!s.done) { if (!isCncP(o)) btn(o.meta > 0 ? `Meta ${nf1.format(o.meta)}` : 'Definir meta', 'btn-ghost', () => abrirMeta(o)); btn('Finalizar pedido', 'btn-sec', () => abrirFin(o)); }
           if (!s.n) btn('Excluir', 'btn-ghost', () => { S.confirmOrd = o.id; render(); });
         }
       }
@@ -2594,6 +2646,37 @@ const MARKUP = `
     $('ordHC').textContent = nH ? `${nH} pedido${nH > 1 ? 's' : ''}` : '';
   }
 
+  // ===== Meta da seccionadora de um pedido já lançado
+  function abrirMeta(o) {
+    let d = $('dMeta');
+    if (!d) {
+      d = document.createElement('dialog'); d.className = 'sheet'; d.id = 'dMeta'; d.setAttribute('aria-labelledby', 'dMetaT');
+      d.innerHTML = `<form id="fMeta" novalidate><div class="sheet-h"><div><h2 id="dMetaT">Meta da seccionadora</h2><p class="hint" id="metaSub"></p></div>
+        <button type="button" class="xbtn" id="dMetaX" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <label class="f">Lotes por dia, em cada seccionadora<input type="number" id="metaVal" min="0.1" step="any" inputmode="decimal"></label>
+        <label class="chk"><input type="checkbox" id="metaCad" checked> <span>Usar também como meta desta peça no cadastro do material</span></label>
+        <p class="hint" style="margin:0">Vale para os dias em que a máquina cortar este pedido, inclusive os já lançados. Se a máquina cortou mais de um pedido no dia, a meta do dia é proporcional ao que cortou de cada um.</p>
+        <p class="msg" id="metaMsg" role="status"></p>
+        <div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap"><button type="button" class="btn-ghost" id="metaNo">Cancelar</button><button type="submit" class="btn" id="metaBtn">Salvar meta</button></div></form>`;
+      document.body.append(d);
+      $('dMetaX').onclick = () => d.close(); $('metaNo').onclick = () => d.close();
+      $('fMeta').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const v = Number(String($('metaVal').value).replace(',', '.')), id = d.dataset.ord, cad = $('metaCad').checked;
+        if (!(v > 0)) { $('metaMsg').className = 'msg err'; $('metaMsg').textContent = 'Informe a meta em lotes por dia.'; return; }
+        $('metaBtn').disabled = true;
+        const ok = await save((st) => { const z = st.ordens.find((q) => q.id === id); if (!z) return; z.meta = v;
+          if (cad) { const g = { nome: z.material, fab: z.fabricante, cur: z.mat === CURK }; const mm = (st.materiais || []).find((x) => (g.cur ? isCurMat(x.nome) : normM(x.nome) === normM(g.nome)) && (!g.fab || !x.fabricante || normM(x.fabricante) === normM(g.fab)));
+            if (mm) { mm.pecas = Array.isArray(mm.pecas) ? mm.pecas : []; const pc = mm.pecas.find((p) => normM(p.medida) === normM(z.medida) && Math.round(p.ppc) === Math.round(z.pecas_por_chapa));
+              if (pc) pc.meta = v; else mm.pecas.push({ id: 'p' + Date.now().toString(36), medida: z.medida, ppc: z.pecas_por_chapa, ppp: z.pecas_por_pacote, meta: v, proc: z.processo }); } } }, $('metaMsg'), 'Meta salva.');
+        $('metaBtn').disabled = false; if (ok) d.close();
+      });
+    }
+    d.dataset.ord = o.id;
+    $('metaSub').textContent = `${nomeOf(o)} · ${[o.material, o.medida, `${nf0.format(o.pecas_por_chapa)} peças por chapa`].filter(Boolean).join(' · ')}`;
+    $('metaVal').value = o.meta > 0 ? o.meta : baseCfg().lotes_dia_seccionadora; $('metaMsg').textContent = ''; $('metaMsg').className = 'msg';
+    d.showModal(); setTimeout(() => $('metaVal').select(), 30);
+  }
   // ===== Finalizar pedido que não foi concluído (o que faltou fica registrado)
   function abrirFin(o) {
     let d = $('dFin');
@@ -2637,6 +2720,32 @@ const MARKUP = `
   $('ordSel').addEventListener('change', () => selOrd($('ordSel').value));
 
   // janela de novo pedido
+  // ===== Peças cadastradas por material e metas por pedido
+  const cadDoGrupo = (g) => (g ? S.materiais.find((x) => (g.cur ? isCurMat(x.nome) : normM(x.nome) === normM(g.nome)) && (!g.fab || !x.fabricante || normM(x.fabricante) === normM(g.fab))) || null : null);
+  const pecaTxt = (p) => `${p.medida || 'sem medida'} · ${nf0.format(p.ppc)} pç/chapa · meta ${nf1.format(p.meta)} lotes/dia · ${p.proc === 'cnc' ? 'vai p/ CNC' : 'acabado'}`;
+  function metaSeccDia(maq, d) {
+    const bc = baseCfg();
+    let q = 0, t = 0;
+    for (const b of S.baixasAll) { if (b.data !== d || b.etapa !== maq) continue; const o = ordOf(b); const mt = o && o.meta > 0 ? o.meta : bc.lotes_dia_seccionadora; q += b.qtd; t += b.qtd / mt; }
+    if (q > 0 && t > 0) return q / t;
+    const at = ativos().filter((o) => o && !isCncP(o) && (o.secc === maq || o.secc === 'ambas')).sort((a, b) => posOf(a) - posOf(b))[0];
+    return at && at.meta > 0 ? at.meta : bc.lotes_dia_seccionadora;
+  }
+  let ordPecas = [];
+  function ordPecaOpts() {
+    const g = ordGroups.find((x) => x.k === $('oMat').value), m = cadDoGrupo(g), bc = baseCfg();
+    ordPecas = m && Array.isArray(m.pecas) ? m.pecas.slice() : [];
+    if (g && g.cur && !ordPecas.length) ordPecas.push({ id: '__base', medida: '', ppc: bc.pecas_por_chapa, ppp: bc.pecas_por_pacote, meta: bc.lotes_dia_seccionadora, proc: 'cnc', base: true });
+    $('oPeca').replaceChildren(...ordPecas.map((p) => new Option(p.base ? `Padrão dos Parâmetros · ${pecaTxt(p)}` : pecaTxt(p), p.id)), new Option('Nova peça (digitar as medidas)', ''));
+    $('oPeca').value = ordPecas.length ? ordPecas[0].id : '';
+  }
+  function ordPecaApply() {
+    const p = ordPecas.find((x) => x.id === $('oPeca').value);
+    $('oSalvaL').hidden = !!p;
+    if (!p) { $('oMed').focus(); ordSum(); return; }
+    $('oMed').value = p.medida || ''; $('oPpc').value = p.ppc || ''; $('oPpp').value = p.ppp || ''; $('oMeta').value = p.meta || ''; $('oProc').value = p.proc === 'direto' ? 'direto' : 'cnc';
+    pppManual = true; ordSum();
+  }
   const dOrd = $('dOrd');
   let ordGroups = [];
   let pppManual = false;
@@ -2657,8 +2766,10 @@ const MARKUP = `
     $('oPpc').value = last ? last.pecas_por_chapa : (g.k === CURK ? bc.pecas_por_chapa : '');
     $('oPpp').value = last ? last.pecas_por_pacote : (g.k === CURK ? bc.pecas_por_pacote : '');
     $('oProc').value = last ? last.processo : (g.k === CURK ? 'cnc' : 'direto');
+    $('oMeta').value = last && last.meta > 0 ? last.meta : bc.lotes_dia_seccionadora;
     pppManual = g.k === CURK; autoPpp();
-    ordSum();
+    ordPecaOpts();
+    if (ordPecas.length) ordPecaApply(); else { $('oSalvaL').hidden = false; ordSum(); }
   }
   function ordDraft() {
     const g = ordGroups.find((x) => x.k === $('oMat').value);
@@ -2703,6 +2814,7 @@ const MARKUP = `
   $('dOrdX').addEventListener('click', closeOrd); $('dOrdC').addEventListener('click', closeOrd);
   dOrd.addEventListener('click', (ev) => { if (ev.target === dOrd) closeOrd(); });
   $('oMat').addEventListener('change', ordFillFrom);
+  $('oPeca').addEventListener('change', ordPecaApply);
   for (const id of ['oQtd', 'oCpl', 'oIni']) $(id).addEventListener('input', ordSum);
   $('oPpc').addEventListener('input', () => { autoPpp(); ordSum(); });
   $('oPpp').addEventListener('input', () => { pppManual = true; ordSum(); });
@@ -2717,12 +2829,20 @@ const MARKUP = `
     if (!(D.ppc > 0)) { m.textContent = 'Informe as peças por chapa.'; $('oPpc').focus(); return; }
     if (!(D.ppp > 0)) { m.textContent = 'Informe as peças por pacote.'; $('oPpp').focus(); return; }
     if (!$('oIni').value) { m.textContent = 'Escolha a data de início.'; return; }
+    const metaP = nIn('oMeta');
+    if (!(metaP > 0)) { m.textContent = 'Informe a meta da seccionadora (lotes por dia) para esta peça.'; $('oMeta').focus(); return; }
     const num = Math.max(0, ...S.ordens.map((o) => o.num)) + 1;
     const pos = Math.max(0, ...S.ordens.map((o) => posOf(o))) + 1;
-    const o = { id: 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), num, pos, nome: $('oNome').value.trim().slice(0, 40) || `Pedido ${num}`, secc: $('oSec').value, mat: g.k, material: g.cur ? curMat() : g.nome, fabricante: g.fab || '', medida: $('oMed').value.trim().slice(0, 40), lotes: D.lotes, chapas_por_lote: Math.round(D.cpl), pecas_por_chapa: Math.round(D.ppc), pecas_por_pacote: Math.round(D.ppp), processo: $('oProc').value === 'direto' ? 'direto' : 'cnc', inicio: $('oIni').value, meta: 0, status: 'aberta', obs: $('oObs').value.trim().slice(0, 140), em: new Date().toISOString() };
+    const o = { id: 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), num, pos, nome: $('oNome').value.trim().slice(0, 40) || `Pedido ${num}`, secc: $('oSec').value, mat: g.k, material: g.cur ? curMat() : g.nome, fabricante: g.fab || '', medida: $('oMed').value.trim().slice(0, 40), lotes: D.lotes, chapas_por_lote: Math.round(D.cpl), pecas_por_chapa: Math.round(D.ppc), pecas_por_pacote: Math.round(D.ppp), processo: $('oProc').value === 'direto' ? 'direto' : 'cnc', inicio: $('oIni').value, meta: metaP, status: 'aberta', obs: $('oObs').value.trim().slice(0, 140), em: new Date().toISOString() };
+    const novaPeca = !$('oPeca').value && $('oSalva').checked ? { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), medida: o.medida, ppc: o.pecas_por_chapa, ppp: o.pecas_por_pacote, meta: metaP, proc: o.processo } : null;
+    const cadM = cadDoGrupo(g);
     $('ordBtn').disabled = true;
     try { sessionStorage.setItem('cu-ord', o.id); } catch (e) {}
-    const ok = await save((st) => { st.ordens.push(o); }, m, `${o.nome} lançado.`);
+    const ok = await save((st) => { st.ordens.push(o);
+      if (novaPeca) { st.materiais = Array.isArray(st.materiais) ? st.materiais : []; let z = cadM && st.materiais.find((q) => q.id === cadM.id);
+        if (!z) { z = { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), nome: o.material, fabricante: o.fabricante, medida: g.medidas && g.medidas.size ? [...g.medidas][0] : '', chapas_por_lote: Math.round(D.cpl), lotes_entrega: 0, obs: '', em: o.em }; st.materiais.push(z); }
+        z.pecas = Array.isArray(z.pecas) ? z.pecas : []; z.pecas.push(novaPeca); }
+    }, m, `${o.nome} lançado.`);
     if (ok) { closeOrd(); $('ordMsg').className = 'msg ok'; $('ordMsg').textContent = `${o.nome} lançado para ${SECN[o.secc]}: ${nf0.format(D.chapas)} chapas de ${o.material}.`; }
     else { $('ordBtn').disabled = false; try { sessionStorage.setItem('cu-ord', S.ordSel); } catch (e) {} }
   });
@@ -3387,7 +3507,7 @@ const MARKUP = `
       const par = paradaDe(m);
       const st = par ? '<span class="op-st stop"><i></i>Parada</span>' : '<span class="op-st"><i></i>Em operação</span>';
       const bc = baseCfg(), hoje = todayISO();
-      const metaN = m === 'cnc' ? bc.pacotes_dia_cnc : m === 'cnc2' ? bc.pacotes_dia_cnc2 : bc.lotes_dia_seccionadora;
+      const metaN = m === 'cnc' ? bc.pacotes_dia_cnc : m === 'cnc2' ? bc.pacotes_dia_cnc2 : metaSeccDia(m, hoje);
       const unit = cnc ? 'pacotes' : 'lotes';
       const bxHoje = S.baixasAll.filter((b) => b.data === hoje && b.etapa === m);
       const feito = bxHoje.reduce((a, b) => a + b.qtd, 0);
