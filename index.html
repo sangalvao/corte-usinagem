@@ -676,7 +676,7 @@ details.hist > summary { cursor: pointer; list-style: none; } details.hist > sum
 details.hist > summary h2::before { content: '▸'; display: inline-block; margin-right: 8px; transition: transform .15s; color: var(--muted); } details.hist[open] > summary h2::before { transform: rotate(90deg); }
 details.hist:not([open]) > summary { margin-bottom: 0; }
 .pdacts { display: contents; }
-.grid-b[hidden], .kpis[hidden], .selhead[hidden], #filaBox[hidden], section.card[hidden] { display: none !important; }
+.grid-b[hidden], .kpis[hidden], .selhead[hidden], #filaBox[hidden], section.card[hidden], details.card[hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -1209,8 +1209,8 @@ const MARKUP = `
       <div class="pgrid" id="lanCards"></div>
     </section>
 
-    <section class="card" id="historico" data-view="lancar" hidden>
-        <div class="card-h"><h2>Histórico de baixas</h2><span class="hint" id="hCount"></span></div>
+    <details class="card hist" id="historico" data-view="lancar" hidden>
+        <summary class="card-h"><h2>Histórico de baixas</h2><span class="hint" id="hCount"></span></summary>
         <div class="seg" id="hFil" role="tablist" aria-label="Filtrar por máquina"></div>
         <div class="tbox">
           <table>
@@ -1218,7 +1218,7 @@ const MARKUP = `
             <tbody id="tHist"></tbody>
           </table>
         </div>
-      </section>
+      </details>
 
     <dialog class="sheet lan" id="dLan" aria-labelledby="dLanT">
       <form id="fBaixa" novalidate>
