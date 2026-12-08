@@ -3091,14 +3091,16 @@ const MARKUP = `
     const prodDia = {};
     const lotDia = {};
     const usiDia = {};
+    let prodDepois = 0; // produção lançada depois da contagem (pela hora do lançamento)
+    const depoisBase = (b) => !base || (b.data + '|' + (b.em || '')) > key(base);
     for (const b of S.baixasAll) {
       const o = ordOf(b); if (b.ordem && !o) continue; if (keyOfOrd(o) !== SK) continue; const u = isUsi(b.etapa);
-      if (!b.ordem) { if (u) continue; prodDia[b.data] = (prodDia[b.data] || 0) + b.qtd * cplOf(o) * ppcOf(o); lotDia[b.data] = (lotDia[b.data] || 0) + b.qtd; continue; }
-      if (u) { const pc = b.qtd * pppOf(o); prodDia[b.data] = (prodDia[b.data] || 0) + pc; usiDia[b.data] = (usiDia[b.data] || 0) + pc; }
-      else if (procOf(o) === 'direto') { prodDia[b.data] = (prodDia[b.data] || 0) + b.qtd * cplOf(o) * ppcOf(o); lotDia[b.data] = (lotDia[b.data] || 0) + b.qtd; }
+      if (!b.ordem) { if (u) continue; const pc = b.qtd * cplOf(o) * ppcOf(o); prodDia[b.data] = (prodDia[b.data] || 0) + pc; lotDia[b.data] = (lotDia[b.data] || 0) + b.qtd; if (depoisBase(b)) prodDepois += pc; continue; }
+      if (u) { const pc = b.qtd * pppOf(o); prodDia[b.data] = (prodDia[b.data] || 0) + pc; usiDia[b.data] = (usiDia[b.data] || 0) + pc; if (depoisBase(b)) prodDepois += pc; }
+      else if (procOf(o) === 'direto') { const pc = b.qtd * cplOf(o) * ppcOf(o); prodDia[b.data] = (prodDia[b.data] || 0) + pc; lotDia[b.data] = (lotDia[b.data] || 0) + b.qtd; if (depoisBase(b)) prodDepois += pc; }
     }
     const prodRows = Object.entries(prodDia).map(([data, pecas]) => ({ id: 'p-' + data, data, tipo: 'producao', pecas, obs: [lotDia[data] ? `${nf1.format(lotDia[data])} lotes cortados` : '', usiDia[data] ? `${nf0.format(usiDia[data])} peças usinadas no CNC` : ''].filter(Boolean).join(' · '), em: data + 'T23:59:59' }));
-    const prod = prodRows.filter((r) => !base || r.data > base.data).reduce((a, r) => a + r.pecas, 0);
+    const prod = prodDepois;
     const ent = movs.filter((m) => m.tipo === 'entrada' && after(m)).reduce((a, m) => a + m.pecas, 0);
     const sai = movs.filter((m) => m.tipo === 'saida' && after(m)).reduce((a, m) => a + m.pecas, 0);
     const saldo = (base ? base.pecas : 0) + prod + ent - sai;
