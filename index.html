@@ -3698,7 +3698,7 @@ const MARKUP = `
     y += bh + 5;
     const ph = 17, prevs = [['CORTE TERMINA', V.dC ? dFull(V.fimC) : '—']];
     if (cnc) prevs.push(['USINAGEM TERMINA', V.dU ? dFull(V.fimU) : '—']);
-    prevs.push(['PRONTOS NO FIM', `${nf0.format(Math.floor((cnc ? V.acabFim : T.acab / P + rende) + 1e-9))} pacotes`]);
+    prevs.push(['TÉRMINO DO PEDIDO', `${nf0.format(Math.floor((cnc ? V.acabFim : T.acab / P + rende) + 1e-9))} pacotes`]);
     const pw = (W - 4 * (prevs.length - 1)) / prevs.length;
     prevs.forEach(([k, v], i) => { const bx = X + i * (pw + 4); doc.setDrawColor(219, 228, 239); doc.setLineWidth(0.4); doc.roundedRect(bx, y, pw, ph, 3, 3, 'S'); doc.setLineWidth(0.2);
       f('bold', 7, [90, 107, 128]); doc.text(k, bx + 5, y + 6.5); f('bold', 13); doc.text(v, bx + 5, y + 13.5); });
