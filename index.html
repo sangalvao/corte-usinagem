@@ -3693,7 +3693,7 @@ const MARKUP = `
       f('bold', 7.5, kc); doc.text(k, bx + 5, y + 8); f('bold', 24, tc); doc.text(n, bx + 5, y + 20); const nw = doc.getTextWidth(n); f('bold', 10, tc); doc.text(u, bx + 7 + nw, y + 20);
       if (sub) { f('normal', 8, sc); doc.text(sub, bx + 5, y + 27); } };
     box(0, [234, 242, 251], [6, 47, 97], [6, 47, 97], [68, 84, 106], 'CHAPAS PARA CORTAR', nf1.format(T.ch / cpl), Math.abs(T.ch / cpl - 1) < 1e-9 ? 'lote' : 'lotes', `${nf0.format(T.ch)} chapas · rendem ${nf1.format(rende)} pacotes`);
-    box(1, [255, 244, 209], [107, 70, 0], [107, 70, 0], [107, 90, 48], 'EM PRODUÇÃO', nf1.format(T.cort / P), 'pacotes', `${nf0.format(T.cort)} peças`);
+    box(1, [255, 244, 209], [107, 70, 0], [107, 70, 0], [107, 90, 48], 'PARA PRODUZIR NO CNC', nf1.format(T.cort / P), 'pacotes', `${nf0.format(T.cort)} peças`);
     box(2, [6, 47, 97], [255, 208, 48], [255, 255, 255], [201, 220, 240], 'PRONTOS', nf1.format(T.acab / P), 'pacotes', '');
     y += bh + 5;
     const ph = 17, prevs = [['CORTE TERMINA', V.dC ? dFull(V.fimC) : '—']];
@@ -3703,7 +3703,7 @@ const MARKUP = `
     prevs.forEach(([k, v], i) => { const bx = X + i * (pw + 4); doc.setDrawColor(219, 228, 239); doc.setLineWidth(0.4); doc.roundedRect(bx, y, pw, ph, 3, 3, 'S'); doc.setLineWidth(0.2);
       f('bold', 7, [90, 107, 128]); doc.text(k, bx + 5, y + 6.5); f('bold', 13); doc.text(v, bx + 5, y + 13.5); });
     y += ph + 10;
-    f('normal', 8.4, [68, 84, 106]); doc.setFillColor(246, 249, 252); const leg = doc.splitTextToSize(`Como ler: "Chapas para cortar" é a matéria-prima no estoque.${cnc ? ' "Em produção" é o que já foi cortado e falta usinar.' : ''} "Prontos" são os pacotes acabados, disponíveis para saída. As datas são previsões pela meta das máquinas (dias úteis).`, W - 10);
+    f('normal', 8.4, [68, 84, 106]); doc.setFillColor(246, 249, 252); const leg = doc.splitTextToSize(`Como ler: "Chapas para cortar" é a matéria-prima no estoque.${cnc ? ' "Para produzir no CNC" é o que já foi cortado e falta usinar.' : ''} "Prontos" são os pacotes acabados, disponíveis para saída. As datas são previsões pela meta das máquinas (dias úteis).`, W - 10);
     doc.roundedRect(X, y, W, leg.length * 4.2 + 6, 3, 3, 'F'); f('normal', 8.4, [68, 84, 106]); doc.text(leg, X + 5, y + 6);
     doc.setDrawColor(230, 236, 243); doc.line(X, 282, X + W, 282); f('normal', 7.5, [138, 155, 176]); doc.text('Relatório de estoque simplificado · Industrial Madeiras do Brasil', X, 287); doc.text('Para detalhes, ver o relatório detalhado', X + W, 287, { align: 'right' });
     try { await S.dl.save({ filename: `Estoque-simplificado-${String(g.nome).replace(/[^\w]+/g, '-')}-${hoje.split('-').reverse().join('-')}.pdf`, data: doc.output('arraybuffer') }); msg.className = 'msg ok'; msg.textContent = 'PDF gerado.'; }
