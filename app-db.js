@@ -26,7 +26,7 @@
   };
   const papelDe = (p) => (p === 'editor' ? 'gestor' : p === 'leitor' ? 'tv' : p);
 
-  const ARR = ['ordens', 'baixas', 'ocorrencias', 'entradas', 'estoque', 'materiais', 'saidas_mat'];
+  const ARR = ['ordens', 'baixas', 'ocorrencias', 'entradas', 'estoque', 'materiais', 'saidas_mat', 'compras'];
   const norm = (d) => { const st = Object.assign({}, d || {}); for (const k of ARR) if (!Array.isArray(st[k])) st[k] = []; return st; };
   const ids = (a) => new Set((a || []).map((x) => x && x.id));
   const recarregar = () => setTimeout(() => location.reload(), 600);
