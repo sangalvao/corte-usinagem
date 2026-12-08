@@ -1048,6 +1048,7 @@ const MARKUP = `
               <option value="entrada">Entrada de pacotes / peças</option>
               <option value="saida">Saída de pacotes / peças</option>
               <option value="contagem">Contagem física de pacotes</option>
+              <option value="contagem_cnc">Contagem de cortados esperando CNC</option>
             </select>
           </label>
           <label class="f">Data<input type="date" id="qData"></label>
@@ -1293,7 +1294,7 @@ const MARKUP = `
   const isUsi = (e) => e === 'cnc' || e === 'cnc2' || e === 'manual';
   const STATE = (() => { try { return JSON.parse(document.getElementById('estado').textContent); } catch (e) { return { cfg: null, baixas: [] }; } })();
   const S = { cfg: STATE.cfg || null, baixas: Array.isArray(STATE.baixas) ? STATE.baixas.filter((b) => b && /^\d{4}-\d{2}-\d{2}$/.test(b.data)).map((b) => ({ id: String(b.id), data: b.data, etapa: String(b.etapa), qtd: Number(b.qtd != null ? b.qtd : b.pacotes) || 0, obs: typeof b.obs === 'string' ? b.obs : '', em: String(b.em || ''), ordem: b.ordem ? String(b.ordem) : '', ...(Number(b.chapas) > 0 ? { chapas: Number(b.chapas) } : {}), ...(b.op ? { op: String(b.op) } : {}) })) : [], canWrite: false, art: null, confirm: null, confirmOc: null, confirmMat: null, confirmEst: null, dl: null };
-  S.estoque = Array.isArray(STATE.estoque) ? STATE.estoque.filter((m) => m && /^\d{4}-\d{2}-\d{2}$/.test(m.data) && ['entrada', 'saida', 'contagem'].includes(m.tipo) && Number(m.pecas) >= 0).map((m) => ({ id: String(m.id), data: m.data, tipo: m.tipo, pecas: Number(m.pecas), obs: typeof m.obs === 'string' ? m.obs : '', em: String(m.em || ''), mat: typeof m.mat === 'string' ? m.mat : '' })) : [];
+  S.estoque = Array.isArray(STATE.estoque) ? STATE.estoque.filter((m) => m && /^\d{4}-\d{2}-\d{2}$/.test(m.data) && ['entrada', 'saida', 'contagem', 'contagem_cnc'].includes(m.tipo) && Number(m.pecas) >= 0).map((m) => ({ id: String(m.id), data: m.data, tipo: m.tipo, pecas: Number(m.pecas), obs: typeof m.obs === 'string' ? m.obs : '', em: String(m.em || ''), mat: typeof m.mat === 'string' ? m.mat : '', ...(m.medida ? { medida: String(m.medida) } : {}) })) : [];
   S.entradas = Array.isArray(STATE.entradas) ? STATE.entradas.filter((e) => e && /^\d{4}-\d{2}-\d{2}$/.test(e.data) && Number(e.chapas) > 0).map((e) => ({ id: String(e.id), data: e.data, chapas: Number(e.chapas), nf: typeof e.nf === 'string' ? e.nf : '', obs: typeof e.obs === 'string' ? e.obs : '', em: String(e.em || ''), material: typeof e.material === 'string' ? e.material.trim() : '', fabricante: typeof e.fabricante === 'string' ? e.fabricante.trim() : '', medida: typeof e.medida === 'string' ? e.medida.trim() : '', chapas_por_lote: Number(e.chapas_por_lote) || 0, editado: typeof e.editado === 'string' ? e.editado : '', hist: Array.isArray(e.hist) ? e.hist.filter((h) => h && h.em) : [], pecas_por_chapa: Number(e.pecas_por_chapa) || 0, pecas_por_pacote: Number(e.pecas_por_pacote) || 0, cnc: e.cnc == null ? null : !!e.cnc })) : [];
   S.saidasMat = Array.isArray(STATE.saidas_mat) ? STATE.saidas_mat.filter((m) => m && m.id && /^\d{4}-\d{2}-\d{2}$/.test(m.data) && Number(m.chapas) > 0).map((m) => ({ id: String(m.id), data: m.data, mat: String(m.mat || ''), material: String(m.material || ''), fabricante: String(m.fabricante || ''), medida: String(m.medida || ''), chapas: Number(m.chapas), chapas_por_lote: Number(m.chapas_por_lote) || 0, motivo: String(m.motivo || ''), nf: String(m.nf || ''), obs: String(m.obs || ''), em: String(m.em || '') })) : [];
   S.materiais = Array.isArray(STATE.materiais) ? STATE.materiais.filter((m) => m && m.id && m.nome).map((m) => ({ id: String(m.id), nome: String(m.nome).trim(), fabricante: String(m.fabricante || '').trim(), medida: String(m.medida || '').trim(), chapas_por_lote: Number(m.chapas_por_lote) || 0, lotes_entrega: Number(m.lotes_entrega) || 0, obs: String(m.obs || ''), em: String(m.em || ''), editado: String(m.editado || ''), pecas: Array.isArray(m.pecas) ? m.pecas.filter((p) => p && Number(p.ppc) > 0).map((p) => ({ id: String(p.id || ''), medida: String(p.medida || '').slice(0, 40), ppc: Number(p.ppc) || 0, ppp: Number(p.ppp) || 0, meta: Number(p.meta) || 0, proc: p.proc === 'cnc' ? 'cnc' : 'direto' })) : [] })) : [];
@@ -2516,8 +2517,19 @@ const MARKUP = `
   function aguardando() {
     const g = new Map();
     const get = (o) => { const k = agKey(o); if (!g.has(k)) g.set(k, { k, mat: keyOfOrd(o), nome: o.material, fab: o.fabricante, medida: o.medida, pecas: 0, ppp: pppOf(o), hasCorte: false }); return g.get(k); };
-    for (const o of S.ordens) { if (isCncP(o) || procOf(o) !== 'cnc') continue; const x = get(o); x.pecas += cutChOf(o) * ppcOf(o); if (!x.hasCorte) { x.ppp = pppOf(o); x.hasCorte = true; } }
-    for (const b of S.baixasAll) { if (!isUsi(b.etapa) || !b.ordem) continue; const o = ordOf(b); if (!o || (!isCncP(o) && procOf(o) !== 'cnc')) continue; get(o).pecas -= b.qtd * pppOf(o); }
+    for (const o of S.ordens) { if (isCncP(o) || procOf(o) !== 'cnc') continue; const x = get(o); if (!x.hasCorte) { x.ppp = pppOf(o); x.hasCorte = true; } }
+    // contagem física de cortados (zera a conta naquele momento)
+    const kk = (m) => m.data + '|' + (m.em || '');
+    const conts = new Map();
+    for (const m of S.estoque) { if (m.tipo !== 'contagem_cnc') continue; const k = (m.mat || CURK) + '#' + normM(m.medida || ''); const c = conts.get(k); if (!c || kk(m) > kk(c)) conts.set(k, m); }
+    const contOf = (k) => conts.get(k) || conts.get(k.split('#')[0] + '#') || null;
+    const depois = (b, c) => !c || kk(b) > kk(c);
+    for (const b of S.baixasAll) {
+      if (!b.ordem) continue; const o = ordOf(b); if (!o) continue;
+      if (isUsi(b.etapa)) { if (!isCncP(o) && procOf(o) !== 'cnc') continue; const x = get(o); if (depois(b, contOf(x.k))) x.pecas -= b.qtd * pppOf(o); }
+      else if (!isCncP(o) && procOf(o) === 'cnc') { const x = get(o); if (depois(b, contOf(x.k))) x.pecas += b.qtd * cplOf(o) * ppcOf(o); }
+    }
+    for (const [k, c] of conts) { const x = g.get(k) || [...g.values()].find((y) => k.endsWith('#') && y.mat === k.slice(0, -1)); if (x) { x.pecas += c.pecas; x.cont = c; } else { const [mat, med] = k.split('#'); g.set(k, { k, mat, nome: '', fab: '', medida: c.medida || med, pecas: c.pecas, ppp: pppKey(mat), hasCorte: false, cont: c }); } }
     return [...g.values()];
   }
   function procTag(o) {
@@ -3068,7 +3080,7 @@ const MARKUP = `
   $('dLanX').addEventListener('click', closeLan); $('dLanC').addEventListener('click', closeLan);
   dLan.addEventListener('click', (ev) => { if (ev.target === dLan) closeLan(); });
 
-  const MOVS = { contagem: 'Contagem física', entrada: 'Entrada', saida: 'Saída', producao: 'Produção', chapas: 'Entrada de chapas' };
+  const MOVS = { contagem_cnc: 'Contagem de cortados (esperando CNC)', contagem: 'Contagem física', entrada: 'Entrada', saida: 'Saída', producao: 'Produção', chapas: 'Entrada de chapas' };
   function estData(M, kk) {
     const P = M.P, L = M.L;
     const key = (o) => o.data + '|' + (o.em || '');
@@ -3201,10 +3213,10 @@ const MARKUP = `
       const add = (v, cls) => { const td = document.createElement('td'); if (cls) td.className = cls; if (v instanceof Node) td.append(v); else td.textContent = v; tr.append(td); return td; };
       add(ddw(m.data));
       add(mkE('span', 'tag t-mov-' + m.tipo, MOVS[m.tipo] || m.tipo));
-      const sg = m.tipo === 'saida' ? '−' : m.tipo === 'contagem' ? '' : '+'; add(sg + nf1.format(m.pecas / P)); add(sg + nf0.format(m.pecas));
+      const sg = m.tipo === 'saida' ? '−' : (m.tipo === 'contagem' || m.tipo === 'contagem_cnc') ? '' : '+'; add(sg + nf1.format(m.pecas / P)); add(sg + nf0.format(m.pecas));
       add(m.obs || '', 'l');
       const act = add('');
-      if (S.canWrite && (m.tipo === 'entrada' || m.tipo === 'saida' || m.tipo === 'contagem')) {
+      if (S.canWrite && (m.tipo === 'entrada' || m.tipo === 'saida' || m.tipo === 'contagem' || m.tipo === 'contagem_cnc')) {
         if (S.confirmEst === m.id) {
           const yb = mkE('button', 'btn-danger', 'Excluir'); yb.type = 'button';
           yb.onclick = async () => { yb.disabled = true; const ok = await save((st) => { st.estoque = st.estoque.filter((z) => z.id !== m.id); }, $('qMsg'), 'Movimento excluído.'); if (!ok) yb.disabled = false; };
@@ -3249,6 +3261,7 @@ const MARKUP = `
       ok = await save((st) => { st.entradas.push({ id, data, chapas, nf: obs, obs: '', em }); }, m, `Entrada de ${nf0.format(chapas)} chapas lançada.`);
     } else {
       const pecas = Math.round($('qUn').value === 'pacote' ? q * c.pecas_por_pacote : q);
+      if (t === 'contagem_cnc') { const ag = aguardando().find((x) => x.mat === estKey() && x.hasCorte); ok = await save((st) => { st.estoque.push(Object.assign({ id, data, tipo: t, pecas, obs, em }, estKey() !== CURK ? { mat: estKey() } : {}, ag && ag.medida ? { medida: ag.medida } : {})); }, m, `Contagem de cortados: ${nf1.format(pecas / c.pecas_por_pacote)} pacotes esperando CNC.`); if (!ok) $('qBtn').disabled = false; return; }
       if (t === 'saida') { const E = estData(model()); if (pecas > E.saldo + 0.5) { m.className = 'msg err'; m.textContent = `A saída (${nf1.format(pecas / c.pecas_por_pacote)} pacotes) é maior que o saldo em estoque (${nf1.format(E.saldo / c.pecas_por_pacote)} pacotes). Confira a quantidade ou lance uma contagem física.`; $('qBtn').disabled = false; return; } }
       ok = await save((st) => { st.estoque.push(Object.assign({ id, data, tipo: t, pecas, obs, em }, estKey() !== CURK ? { mat: estKey() } : {})); }, m, `${MOVS[t]} de ${nf1.format(pecas / c.pecas_por_pacote)} pacotes lançada.`);
     }
