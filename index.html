@@ -2031,19 +2031,6 @@ const MARKUP = `
     if (semJust.length) { ensure(8); font('bold', 9); col(C.red); doc.text(`Meta não batida sem justificativa: ${semJust.map((r) => MAQ[r.k]).join(', ')}.`, X + 1, y); y += 7; }
     y += 2;
 
-    const ent = S.entradas.filter((e) => e.data === d);
-    if (ent.length) {
-      h2('Material recebido no dia');
-      font('normal', 9.2); col(C.ink);
-      for (const e of ent) { const t = `${nf0.format(e.chapas)} chapas de ${[e.material || curMat(), e.fabricante, e.medida].filter(Boolean).join(' · ')}${e.nf ? ' · ' + e.nf : ''}`; const w = doc.splitTextToSize(t, CW - 2); ensure(w.length * 4.6 + 2); doc.text(w, X + 1, y); y += w.length * 4.6 + 1; }
-      y += 4;
-    }
-    h2('Lançamentos do dia');
-    if (!D.lanc.length) { font('normal', 9.2); col(C.mut); doc.text('Nenhuma baixa lançada neste dia.', X + 1, y); y += 7; }
-    else table(['Hora', { t: 'Máquina', left: true }, { t: 'Pedido', left: true, wrap: true }, 'Quantidade', 'Peças', { t: 'Observação', left: true, wrap: true }],
-      D.lanc.map((b) => [horaDe(b.em), MAQ[b.etapa], nomeOf(ordOf(b)), qtdTxt(b), nf0.format(pecasDe(b)), b.obs || '-']),
-      [16, 30, 36, 28, 22, 50]);
-
     ensure(12); font('normal', 7.6); col(C.mut);
     doc.text(doc.splitTextToSize(`Metas do dia: seccionadoras pela meta de cada pedido cortado (padrão ${nf1.format(c.lotes_dia_seccionadora)} lotes); CNC 1 ${nf1.format(c.pacotes_dia_cnc)} pacotes${c.cnc2_ativo ? `; CNC 2 ${nf1.format(c.pacotes_dia_cnc2)} pacotes (só conta na meta nos dias em que operou)` : ' (CNC 2 em manutenção)'}; máquina manual sob demanda, fora da meta. Os números somam todas as baixas do dia, de todos os pedidos.`, CW), X, y);
     const n = doc.getNumberOfPages();
