@@ -666,6 +666,17 @@ button.cracha:focus-visible { outline: 3px solid var(--blue); outline-offset: 2p
 .mprev-c.c2 { border-top-color: #e0a800; } .mprev-c.c3 { border-top-color: #1f8a46; }
 .mprev-c b { font-size: 1.35rem; font-weight: 800; } .mprev-c span:last-child { font-size: .74rem; color: var(--muted); }
 .mprev .hint { margin: 0; }
+
+/* ===== Pedidos: filtro e cards */
+.pfil { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 14px; }
+.pfil button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font: 700 .85rem var(--font); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.pfil button span { font-weight: 600; color: var(--muted); }
+.pfil button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; } .pfil button[aria-pressed="true"] span { color: #c9dcf0; }
+details.hist > summary { cursor: pointer; list-style: none; } details.hist > summary::-webkit-details-marker { display: none; }
+details.hist > summary h2::before { content: '▸'; display: inline-block; margin-right: 8px; transition: transform .15s; color: var(--muted); } details.hist[open] > summary h2::before { transform: rotate(90deg); }
+details.hist:not([open]) > summary { margin-bottom: 0; }
+.pdacts { display: contents; }
+.grid-b[hidden], .kpis[hidden], .selhead[hidden], #filaBox[hidden], section.card[hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -745,13 +756,9 @@ const MARKUP = `
       </div>
     </header>
 
-    <section class="card" data-view="painel">
-      <div class="card-h"><h2>Pedidos</h2><span class="hint">Toque em um pedido para ver as informações</span></div>
-      <div class="pgrid" id="pedCards"></div>
-    </section>
-    <div class="selhead" data-view="painel"><h2 id="selTitle"></h2><span class="hint" id="selSub"></span></div>
+    <div class="selhead" data-view="oculto" hidden><h2 id="selTitle"></h2><span class="hint" id="selSub"></span></div>
 
-    <section class="kpis" aria-label="Indicadores" data-view="painel">
+    <section class="kpis" aria-label="Indicadores" data-view="oculto" hidden>
       <div class="kpi k1">
         <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="3" y="4" width="18" height="5" rx="1.5"/><rect x="3" y="11" width="18" height="5" rx="1.5"/><path d="M3 20h18"/></svg></span>
         <span class="k">Cortado nas seccionadoras</span>
@@ -796,10 +803,6 @@ const MARKUP = `
             <div class="gline"><span><i class="dot" style="background:var(--purple)"></i> Usinagem <b id="gCnc">—</b></span><span><i class="dot" style="background:var(--blue)"></i> Corte <b id="gCut">—</b></span></div>
           </div>
         </section>
-        <section class="card">
-          <div class="card-h"><h2>Máquinas · setor</h2><span class="sel" id="mDia">—</span></div>
-          <div class="mlist" id="mList"></div>
-        </section>
       </div>
       <div class="col">
         <section class="card">
@@ -809,7 +812,11 @@ const MARKUP = `
           </div>
           <div class="chart" id="cCnc"></div>
         </section>
-        <div class="grid-b">
+        <section class="card">
+          <div class="card-h"><h2>Máquinas · setor</h2><span class="sel" id="mDia">—</span></div>
+          <div class="mlist" id="mList"></div>
+        </section>
+        <div class="grid-b" hidden>
           <section class="card">
             <div class="card-h"><h2>Progresso do pedido</h2><span class="sel">Usinagem</span></div>
             <div class="ringwrap">
@@ -1093,12 +1100,13 @@ const MARKUP = `
 
     <div class="relgrid" data-view="ordens" hidden>
       <section class="card">
-        <div class="card-h"><h2>Lançar pedido para as máquinas</h2><div class="relbar"><button class="btn" type="button" id="oNovo" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:-3px;margin-right:6px"><path d="M12 5v14M5 12h14"/></svg>Pedido de corte</button><button class="btn" type="button" id="cNovo" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:-3px;margin-right:6px"><path d="M12 5v14M5 12h14"/></svg>Pedido de CNC</button></div></div>
-        <p class="hint">Pedido de corte: vai para as seccionadoras e termina quando as chapas são cortadas. As peças vão para o estoque de cortados (aguardando CNC) ou direto para o estoque de acabados. Pedido de CNC: puxa as peças cortadas do mesmo material e medida; o que for usinado entra no estoque de acabados. A fila mostra as datas previstas pelo ritmo real das baixas.</p>
+        <div class="card-h"><h2>Pedidos ativos</h2><div class="relbar"><button class="btn" type="button" id="oNovo" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:-3px;margin-right:6px"><path d="M12 5v14M5 12h14"/></svg>Pedido de corte</button><button class="btn" type="button" id="cNovo" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:-3px;margin-right:6px"><path d="M12 5v14M5 12h14"/></svg>Pedido de CNC</button></div></div>
+        <div class="pfil" role="group" aria-label="Filtrar pedidos por máquina" id="pedFil"></div>
         <p class="msg" id="ordMsg" role="status"></p>
+        <div class="pgrid" id="pedCards"></div>
       </section>
-      <div id="filaBox"></div>
-      <section class="card">
+      <div id="filaBox" hidden></div>
+      <section class="card" hidden>
         <div class="card-h"><h2>Pedidos ativos</h2><span class="hint" id="ordAtC"></span></div>
         <div class="tbox">
           <table>
@@ -1107,15 +1115,15 @@ const MARKUP = `
           </table>
         </div>
       </section>
-      <section class="card">
-        <div class="card-h"><h2>Histórico · pedidos concluídos</h2><span class="hint" id="ordHC"></span></div>
+      <details class="card hist">
+        <summary class="card-h"><h2>Histórico · pedidos concluídos</h2><span class="hint" id="ordHC"></span></summary>
         <div class="tbox">
           <table>
             <thead><tr><th>Pedido</th><th style="text-align:left">Material</th><th style="text-align:left">Medida</th><th>Máquina</th><th>Processo</th><th>Andamento</th><th>Pacotes</th><th>Situação</th><th></th></tr></thead>
             <tbody id="tOrdH"></tbody>
           </table>
         </div>
-      </section>
+      </details>
 
       <dialog class="sheet" id="dOrd" aria-labelledby="dOrdT">
         <form id="fOrd" novalidate>
@@ -1297,7 +1305,7 @@ const MARKUP = `
           <h3>Baixas do pedido <span class="hint" id="pdBxC"></span></h3>
           <div class="tbox"><table><thead><tr><th>Data</th><th style="text-align:left">Máquina</th><th>Quantidade</th><th>Peças</th></tr></thead><tbody id="pdBx"></tbody></table></div>
         </div>
-        <div class="miact"><button class="btn" type="button" id="pdBaixa">Dar baixa neste pedido</button><button class="btn-sec" type="button" id="pdVer">Ver gráficos no painel</button></div>
+        <div class="miact"><button class="btn" type="button" id="pdBaixa">Dar baixa neste pedido</button><span id="pdActs" class="pdacts"></span><button class="btn-sec" type="button" id="pdVer" hidden>Ver gráficos no painel</button></div>
       </div>
     </dialog>
   </main>
@@ -2700,7 +2708,7 @@ const MARKUP = `
       const stt = mkEl('span', 'tag ' + (concl ? 't-proc-direto' : 't-cur'), concl ? (o && o.fim ? 'Finalizado ' + o.fim.slice(8, 10) + '/' + o.fim.slice(5, 7) : 'Concluído') : 'Aberto'); stt.style.marginLeft = '0'; const stc = add(stt); if (o && o.fin_falta) { const r = mkEl('div', 'reg', 'Faltou ' + o.fin_falta + (o.fin_obs ? ' · ' + o.fin_obs : '')); stc.append(r); }
       const act = add(''); act.style.minWidth = '120px';
       const btn = (t, cls, fn) => { const b = mkEl('button', cls, t); b.type = 'button'; b.style.margin = '2px 0 2px 6px'; b.onclick = fn; act.append(b); return b; };
-      btn('Ver', 'btn-ghost', () => { selOrd(o ? o.id : 'base'); show('painel'); });
+      btn('Ver', 'btn-ghost', () => { selOrd(o ? o.id : 'base'); openPed(o ? o.id : 'base'); });
       if (o && S.canWrite) {
         if (S.confirmOrd === o.id) {
           const yb = btn('Excluir', 'btn-danger', async () => { yb.disabled = true; const ok = await save((st) => { st.ordens = st.ordens.filter((z) => z.id !== o.id); }, $('ordMsg'), 'Pedido excluído.'); if (!ok) yb.disabled = false; });
@@ -2981,8 +2989,13 @@ const MARKUP = `
   function drawPedCards() {
     const box = $('pedCards'); box.replaceChildren();
     const F = fila(null);
-    const list = filaList().filter((o) => !isConcl(o));
-    if (!list.length) box.append(mkE('p', 'empty', 'Nenhum pedido ativo no momento. Os concluídos ficam no histórico, em Pedidos.'));
+    const FIL = [['todos', 'Todos'], ['secc1', 'Seccionadora 1'], ['secc2', 'Seccionadora 2'], ['cnc', 'CNC']];
+    if (!S.pedFil) { try { S.pedFil = sessionStorage.getItem('cu-pfil') || 'todos'; } catch (e) { S.pedFil = 'todos'; } }
+    const all = filaList().filter((o) => !isConcl(o));
+    const ok = (o, f) => f === 'todos' || (f === 'cnc' ? isCncP(o) : !isCncP(o) && (secOf(o) === f || secOf(o) === 'ambas'));
+    { const pf = $('pedFil'); pf.replaceChildren(); for (const [k, n] of FIL) { const c = all.filter((o) => ok(o, k)).length; const x = mkE('button', '', ''); x.type = 'button'; x.setAttribute('aria-pressed', String(S.pedFil === k)); x.append(document.createTextNode(n + ' '), mkE('span', '', String(c))); x.onclick = () => { S.pedFil = k; try { sessionStorage.setItem('cu-pfil', k); } catch (e) {} render(); }; pf.append(x); } }
+    const list = all.filter((o) => ok(o, S.pedFil));
+    if (!list.length) box.append(mkE('p', 'empty', S.pedFil === 'todos' ? 'Nenhum pedido ativo no momento. Os concluídos ficam no histórico, logo abaixo.' : 'Nenhum pedido ativo nesta máquina.'));
     for (const o of list) {
       const id = o ? o.id : 'base', r = F.out.find((q) => q.id === id), s = ordStats(o), cnc = procOf(o) === 'cnc';
       const c = mkE('button', 'pcard' + (id === S.ordSel ? ' on' : '')); c.type = 'button';
@@ -3035,7 +3048,19 @@ const MARKUP = `
     for (const b of bs.slice(0, 20)) { const u = isUsi(b.etapa); const tr = document.createElement('tr'); for (const [v, cls] of [[ddw(b.data)], [ETAPAS[b.etapa] || b.etapa, 'l'], [qtdTxt(b)], [nf0.format(b.qtd * (u ? P : cpl * ppc))]]) tr.append(mkE('td', cls || '', v)); tb.append(tr); }
     $('pdBxC').textContent = bs.length > 20 ? `20 de ${bs.length} baixas` : `${bs.length} baixa${bs.length === 1 ? '' : 's'}`;
     labelTbl(tb.closest('table'));
-    $('pdBaixa').hidden = !S.canWrite;
+    $('pdBaixa').hidden = !S.canWrite || isConcl(o);
+    { const A = $('pdActs'); A.replaceChildren();
+      const b = (t, cls, fn) => { const x = mkE('button', cls, t); x.type = 'button'; x.onclick = fn; A.append(x); return x; };
+      if (o && S.canWrite && !isConcl(o)) {
+        if (!isCncP(o)) b(o.meta > 0 ? `Meta ${nf1.format(o.meta)} lotes/dia` : 'Definir meta', 'btn-sec', () => { dPed.close(); abrirMeta(o); });
+        const fl = filaList().filter((q) => q && !isConcl(q) && (isCncP(q) === isCncP(o)) && (isCncP(o) ? true : secOf(q) === secOf(o)));
+        const ix = fl.findIndex((q) => q.id === o.id);
+        if (ix > 0) b('▲ Subir na fila', 'btn-ghost', async () => { await swapPos(o, fl[ix - 1]); openPed(o.id); });
+        if (ix >= 0 && ix < fl.length - 1) b('▼ Descer na fila', 'btn-ghost', async () => { await swapPos(o, fl[ix + 1]); openPed(o.id); });
+        b('Finalizar pedido', 'btn-sec', () => { dPed.close(); abrirFin(o); });
+        if (!bsOf(o).length) { const x = b('Excluir pedido', 'btn-ghost', async () => { if (!x.dataset.ok) { x.dataset.ok = '1'; x.textContent = 'Confirmar exclusão'; x.className = 'btn-danger'; return; } x.disabled = true; const ok = await save((st) => { st.ordens = st.ordens.filter((z) => z.id !== o.id); }, $('ordMsg'), 'Pedido excluído.'); if (ok) dPed.close(); }); }
+      } else if (o && S.canWrite && o.status === 'concluida') b('Reabrir pedido', 'btn-ghost', async () => { await save((st) => { const z = st.ordens.find((q) => q.id === o.id); if (z) { z.status = 'aberta'; delete z.fim; delete z.fin_obs; delete z.fin_falta; } }, $('ordMsg'), 'Pedido reaberto.'); dPed.close(); });
+    }
     if (!dPed.open) { if (typeof dPed.showModal === 'function') dPed.showModal(); else dPed.setAttribute('open', ''); }
   }
   const closePed = () => { if (dPed.open) { if (typeof dPed.close === 'function') dPed.close(); else dPed.removeAttribute('open'); } };
