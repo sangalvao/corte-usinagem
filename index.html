@@ -616,6 +616,37 @@ button.cracha:focus-visible { outline: 3px solid var(--blue); outline-offset: 2p
 .pcadd .btn-sec { min-height: 44px; }
 .chk { display: flex; align-items: flex-start; gap: 8px; font-size: .85rem; color: var(--fg); cursor: pointer; }
 .chk[hidden] { display: none; } .chk input { width: 18px; height: 18px; margin-top: 1px; flex: none; }
+
+/* ===== Ficha do material e cartões (estoque primeiro) */
+.mtop { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+.mtop .mk { font-size: .66rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.mhero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; }
+@media (max-width: 720px) { .mhero { grid-template-columns: minmax(0, 1fr); } }
+.mest { background: linear-gradient(135deg, #0b4b8f, #062f61); color: #fff; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+.mest .mk { color: #8ccdf0; } .mest .mn { font-size: 2.3rem; font-weight: 800; line-height: 1; } .mest .mn small { font-size: 1rem; color: #c9dcf0; font-weight: 700; }
+.mest .ml { font-size: 1.05rem; font-weight: 800; color: #ffd030; }
+.mbar2, .mbar3 { height: 10px; border-radius: 999px; background: rgba(255,255,255,.18); overflow: hidden; display: flex; } .mbar2 i, .mbar3 i { display: block; height: 100%; }
+.mbar2 .r { background: #ffd030; } .mbar2 .l { background: #5fd38d; }
+.mleg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .74rem; color: #c9dcf0; } .mleg b { color: #fff; } .mleg i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; } .mleg i.r { background: #ffd030; } .mleg i.l { background: #5fd38d; }
+.mdias { background: #fff8e1; border: 1.5px solid #f0d58a; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.mdias .mk { color: #6b4600; } .mdias .mn { font-size: 1.9rem; font-weight: 800; color: #6b4600; line-height: 1.1; } .mdias p { margin: 0; font-size: .8rem; color: #44546a; }
+.mflow { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr) 24px minmax(0, 1fr); }
+@media (max-width: 720px) { .mflow { grid-template-columns: minmax(0, 1fr); gap: 6px; } .marr { transform: rotate(90deg); height: 16px; } }
+.mst { border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; border: 1.5px solid var(--line); background: var(--app); }
+.mst .mn { font-size: 1.55rem; font-weight: 800; line-height: 1.1; } .mst .mn small { font-size: .8rem; font-weight: 700; color: var(--muted); } .mst p { margin: 0; font-size: .76rem; color: var(--muted); }
+.mst .mno { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font-size: .72rem; font-weight: 800; color: #fff; margin-bottom: 2px; }
+.mst.a { border-color: #0b4b8f; background: #eaf2fb; } .mst.a .mno { background: #0b4b8f; }
+.mst.b { border-color: #e0a800; background: #fff8e1; } .mst.b .mno { background: #e0a800; }
+.mst.c { border-color: #1f8a46; background: #e9f7ee; } .mst.c .mno { background: #1f8a46; }
+.marr { display: grid; place-items: center; color: #8a9bb0; font-weight: 800; font-size: 1.1rem; }
+.mconta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); background: var(--app); border-radius: 12px; padding: 8px 12px; }
+.mconta b { color: var(--fg); } .mconta .ok, .mconta .bad { margin-left: auto; font-weight: 800; padding: 2px 9px; border-radius: 999px; } .mconta .ok { color: #145c2e; background: #e3f5e9; } .mconta .bad { color: #a3281b; background: #fde8e6; }
+.mpeds { display: flex; flex-direction: column; gap: 6px; } .mped { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: .82rem; background: var(--app); border-radius: 10px; padding: 8px 12px; }
+#tMov td.pos { color: #145c2e; font-weight: 700; } #tMov td.neg { color: #a3281b; font-weight: 700; }
+.pcard .mlt { font-size: .8rem; font-weight: 700; color: #0b4b8f; }
+.pcard .mbar3 { height: 7px; background: #e6ecf3; } .pcard .mbar3 .r { background: #e0a800; } .pcard .mbar3 .l { background: #1f8a46; }
+.mchips { display: flex; gap: 6px; flex-wrap: wrap; } .pcard .mchips { align-items: flex-start; min-height: 0; } .pcard .mchip { flex: none; height: auto; min-height: 0; line-height: 1.3; }
+.mchip { font-size: .7rem; font-weight: 700; padding: 4px 8px; border-radius: 8px; } .mchip.b { background: #fff8e1; color: #6b4600; } .mchip.c { background: #e9f7ee; color: #145c2e; }
 </style>
 </head>
 <body>
@@ -992,11 +1023,15 @@ const MARKUP = `
       <dialog class="sheet wide" id="dMi" aria-labelledby="dMiT">
         <div class="mi">
           <div class="sheet-h"><div><h2 id="dMiT" tabindex="-1" autofocus></h2><p class="hint" id="dMiS"></p></div><button type="button" class="xbtn" id="dMiX" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-          <div class="mstats" id="miStats"></div>
+          <div class="mtop" id="miStats"></div>
           <div class="miact"><button class="btn" type="button" id="miEnt"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:-3px;margin-right:6px"><path d="M12 5v14M5 12h14"/></svg>Entrada deste material</button><button class="btn-sec" type="button" id="miSai"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:-3px;margin-right:6px"><path d="M5 12h14"/></svg>Saída deste material</button><button class="btn-sec" type="button" id="miAca"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-3px;margin-right:6px"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/></svg>Saída de acabados</button><button class="btn-sec" type="button" id="qPdf">Relatório PDF</button></div>
           <p class="msg" id="qPdfMsg" role="status"></p>
-          <div class="seg" role="tablist" aria-label="Registros"><button type="button" role="tab" data-tab="ent" class="on">Entradas</button><button type="button" role="tab" data-tab="sai">Saídas</button><button type="button" role="tab" data-tab="pac">Acabados (pacotes)</button></div>
-          <div class="tabp" data-tab-p="ent">
+          <div class="seg" role="tablist" aria-label="Registros"><button type="button" role="tab" data-tab="mov" class="on">Movimento</button><button type="button" role="tab" data-tab="ent">Entradas</button><button type="button" role="tab" data-tab="sai">Cortes e saídas</button><button type="button" role="tab" data-tab="pac">Acabados (pacotes)</button></div>
+          <div class="tabp" data-tab-p="mov">
+            <div class="tbox"><table><thead><tr><th>Data</th><th style="text-align:left">O que foi</th><th>Chapas</th><th>Saldo</th></tr></thead><tbody id="tMov"></tbody></table></div>
+            <p class="hint">Entradas e cortes juntos, do mais recente para o mais antigo. O saldo é o estoque de chapas logo depois de cada movimento.</p>
+          </div>
+          <div class="tabp" data-tab-p="ent" hidden>
             <div class="tbox"><table><thead><tr><th>Data</th><th style="text-align:left">Medida</th><th>Chapas</th><th style="text-align:left">Nota fiscal</th><th style="text-align:left">Registro</th><th></th></tr></thead><tbody id="tEnt"></tbody></table></div>
           </div>
           <div class="tabp" data-tab-p="sai" hidden>
@@ -2099,11 +2134,15 @@ const MARKUP = `
       const c = mkE('button', 'pcard' + (S.estKey === o.k ? ' on' : '')); c.type = 'button';
       const t = mkE('div', 'pt'); t.append(mkE('b', 'nm', o.nome)); if (o.cur) t.append(mkE('span', 'tag t-cur', 'pedido inicial'));
       c.append(t, mkE('div', 'sub', [o.fab, o.medidas.size ? [...o.medidas].join(', ') : ''].filter(Boolean).join(' · ') || '—'));
-      const big = mkE('div', 'big'); big.append(document.createTextNode(nf0.format(o.est) + ' '), mkE('small', '', 'chapas em estoque')); c.append(big);
-      const r1 = mkE('div', 'row'); r1.append(mkE('span', '', o.lotes == null ? '' : `${nf1.format(o.lotes)} lotes`), mkE('span', '', `${nf1.format(pac)} pacotes`)); c.append(r1);
-      const r2 = mkE('div', 'row'); r2.append(mkE('span', '', `Recebido ${nf0.format(o.rec)}`), mkE('span', '', ue ? `Última entrada ${dd(ue.data)}` : 'sem entradas')); c.append(r2);
-      const agm = aguardando().filter((x) => x.mat === o.k).reduce((a, x) => a + Math.max(0, x.pecas) / x.ppp, 0);
-      if (agm > 0.05) { const r3 = mkE('div', 'row'); r3.append(mkE('span', '', 'Cortado aguardando CNC'), mkE('span', '', `${nf1.format(agm)} pacotes`)); c.append(r3); }
+      const R = matResumo(M, o), cplC = R.cpl;
+      const big = mkE('div', 'big'); big.append(document.createTextNode(nf1.format(Math.max(0, o.est) / cplC) + ' '), mkE('small', '', 'lotes em estoque')); c.append(big);
+      c.append(mkE('div', 'mlt', [`${nf0.format(Math.max(0, o.est))} chapas`, R.resCh > 0 ? `livre ${nf1.format(R.livreCh / cplC)} lotes` : '', o.est > 0 && R.dias != null && R.dias >= 1 ? 'tempo estimado ' + diasTxt(R.dias) : ''].filter(Boolean).join(' · ')));
+      if (o.est > 0) { const bar = mkE('div', 'mbar3'); const r = mkE('i', 'r'); r.style.width = (R.resCh / o.est * 100) + '%'; const l = mkE('i', 'l'); l.style.width = (R.livreCh / o.est * 100) + '%'; bar.append(r, l); c.append(bar); }
+      const ch = mkE('div', 'mchips');
+      if (R.agPac > 0.05) ch.append(mkE('span', 'mchip b', `Esperando CNC ${nf1.format(R.agPac)} pac.`));
+      if (pac > 0.05) ch.append(mkE('span', 'mchip c', `Acabados ${nf1.format(pac)} pac.`));
+      if (ch.children.length) c.append(ch);
+      c.append(mkE('div', 'sub', ue ? `Última entrada ${dd(ue.data)} · ${nf0.format(ue.chapas)} chapas` : 'sem entradas'));
       c.onclick = () => openMi(o.k);
       box.append(c);
     }
@@ -2122,7 +2161,7 @@ const MARKUP = `
   function openMi(k, tab) {
     S.estKey = k; S.confirmEst = null; S.confirmEnt = null;
     try { sessionStorage.setItem('cu-mi', k); } catch (e) {}
-    render(); setTab(tab || 'ent');
+    render(); setTab(tab || 'mov');
     if (!dMi.open) { if (typeof dMi.showModal === 'function') dMi.showModal(); else dMi.setAttribute('open', ''); }
   }
   const closeMi = () => { if (dMi.open) { if (typeof dMi.close === 'function') dMi.close(); else dMi.removeAttribute('open'); } };
@@ -3056,20 +3095,74 @@ const MARKUP = `
     return { base, prod, ent, sai, saldo, all, P: pppKey(SK) };
   }
   const pacTxt = (pecas, P) => { const n = Math.floor(pecas / P + 1e-9), r = Math.round(pecas - n * P); const pw = n === 1 ? 'pacote' : 'pacotes'; return r > 0 ? `${nf0.format(n)} ${pw} + ${nf0.format(r)} peça${r === 1 ? '' : 's'}` : `${nf0.format(n)} ${pw}`; };
+  // ===== Visão do material: reservado, tempo estimado e caminho do material
+  function matResumo(M, g) {
+    const k = g.k, cpl = g.cpl > 0 ? g.cpl : baseCfg().chapas_por_lote, bc = baseCfg();
+    const peds = ativos().filter((o) => o && !isCncP(o) && keyOfOrd(o) === k).map((o) => { const s2 = ordStats(o); return { o, feitoL: s2.cutCh / cplOf(o), totL: s2.tot / cplOf(o), faltaCh: Math.max(0, s2.tot - s2.cutCh) }; });
+    const resCh = Math.min(Math.max(0, g.est), peds.reduce((a, x) => a + x.faltaCh, 0));
+    const cad = cadDoGrupo(g);
+    const metas = peds.map((x) => x.o.meta).filter((v) => v > 0);
+    const meta = metas.length ? metas.reduce((a, v) => a + v, 0) / metas.length : (cad && cad.pecas && cad.pecas[0] && cad.pecas[0].meta > 0 ? cad.pecas[0].meta : bc.lotes_dia_seccionadora);
+    const nS = Math.max(1, bc.seccionadoras || 2);
+    const dias = meta > 0 ? (Math.max(0, g.est) / cpl) / (meta * nS) : null;
+    const P = pppKey(k), E = estData(M, k);
+    const ag = aguardando().filter((x) => x.mat === k && x.pecas > 0.5);
+    return { cpl, peds, resCh, livreCh: Math.max(0, g.est - resCh), meta, nS, dias, P, E, ag, agPac: ag.reduce((a, x) => a + x.pecas / x.ppp, 0), agPc: ag.reduce((a, x) => a + x.pecas, 0), acPac: Math.max(0, E.saldo) / P };
+  }
+  const diasTxt = (d) => (d == null ? '—' : d < 1 ? 'menos de 1 dia' : `≈ ${nf1.format(d)} ${d < 1.95 ? 'dia' : 'dias'}`);
   function drawEst(M) {
     const k = estKey(), P = pppKey(k), E = estData(M, k);
     const g = matGroups(M).find((x) => x.k === k) || { k, nome: curMat(), fab: '', cur: true, rec: 0, est: 0, cpl: baseCfg().chapas_por_lote, medidas: new Set(), lotes: null };
     $('dMiT').textContent = g.nome + (g.fab ? ' · ' + g.fab : '');
     $('dMiS').textContent = [g.medidas.size ? [...g.medidas].join(', ') : '', g.cur ? 'material do pedido inicial' : ''].filter(Boolean).join(' · ');
     const st = $('miStats'); st.replaceChildren();
-    const stat = (lab, val, sub) => { const d = mkE('div', 'ms'); d.append(mkE('span', '', lab), mkE('b', '', val)); if (sub) d.append(mkE('small', '', sub)); st.append(d); };
-    const cut = cutChapas(k);
-    stat('Recebido', `${nf0.format(g.rec)} chapas`, g.cpl > 0 ? `${nf1.format(g.rec / g.cpl)} lotes` : '');
-    { const so = saiCh(k); if (so > 0) stat('Outras saídas', `${nf0.format(so)} chapas`, g.cpl > 0 ? `${nf1.format(so / g.cpl)} lotes` : ''); }
-    stat('Saída para o corte', `${nf0.format(cut)} chapas`, g.cpl > 0 ? `${nf1.format(cut / g.cpl)} lotes` : '');
-    stat('Chapas em estoque', `${nf0.format(g.est)}`, g.cpl > 0 ? `${nf1.format(g.est / g.cpl)} lotes` : '');
-    stat('Acabados em estoque', nf1.format(E.saldo / P), `pacotes de ${nf0.format(P)} · ${nf0.format(E.saldo)} peças`);
-    { const ag = aguardando().filter((x) => x.mat === k && x.pecas > 0.5); if (ag.length) stat('Cortado aguardando CNC', nf1.format(ag.reduce((a, x) => a + x.pecas / x.ppp, 0)), ag.map((x) => `${nf0.format(x.pecas)} peças${x.medida ? ' · ' + x.medida : ''}`).join(' / ')); }
+    const R = matResumo(M, g), cut = cutChapas(k), so = saiCh(k);
+    const lotTxt = (ch) => (R.cpl > 0 ? `${nf1.format(ch / R.cpl)} ${Math.abs(ch / R.cpl - 1) < 1e-9 ? 'lote' : 'lotes'}` : '');
+    { // ① estoque de chapas + tempo estimado
+      const hero = mkE('div', 'mhero');
+      const e = mkE('div', 'mest'); e.append(mkE('span', 'mk', 'Chapas em estoque'));
+      const n = mkE('div', 'mn'); n.append(document.createTextNode(nf0.format(Math.max(0, g.est)) + ' '), mkE('small', '', 'chapas')); e.append(n, mkE('div', 'ml', lotTxt(Math.max(0, g.est))));
+      if (g.est > 0) {
+        const bar = mkE('div', 'mbar2'); const r = mkE('i', 'r'); r.style.width = (R.resCh / g.est * 100) + '%'; const l = mkE('i', 'l'); l.style.width = (R.livreCh / g.est * 100) + '%'; bar.append(r, l); e.append(bar);
+        const lg = mkE('div', 'mleg'); const a1 = mkE('span', ''); a1.append(mkE('i', 'r'), document.createTextNode('Reservado p/ pedidos abertos '), mkE('b', '', lotTxt(R.resCh))); const a2 = mkE('span', ''); a2.append(mkE('i', 'l'), document.createTextNode('Livre '), mkE('b', '', lotTxt(R.livreCh))); lg.append(a1, a2); e.append(lg);
+      }
+      const t = mkE('div', 'mdias'); t.append(mkE('span', 'mk', 'Tempo estimado'), mkE('div', 'mn', diasTxt(R.dias)), mkE('p', '', `de corte com ${R.nS} seccionadoras na meta (${nf1.format(R.meta * R.nS)} lotes/dia).`));
+      const ue = S.entradas.filter((x) => matKey(x) === k).sort((a, b) => (b.data + b.em).localeCompare(a.data + a.em))[0];
+      if (ue) { const pp = mkE('p', ''); pp.append(document.createTextNode('Última entrada: '), mkE('b', '', `${dd(ue.data)} · ${nf0.format(ue.chapas)} chapas`)); t.append(pp); }
+      hero.append(e, t); st.append(hero);
+    }
+    { // ② onde está o material
+      st.append(mkE('span', 'mk msec', 'Onde está o material agora'));
+      const fl = mkE('div', 'mflow');
+      const box = (cls, num, lab, big, unit, sub) => { const d = mkE('div', 'mst ' + cls); d.append(mkE('span', 'mno', String(num)), mkE('span', 'mk', lab)); const b = mkE('div', 'mn'); b.append(document.createTextNode(big + ' '), mkE('small', '', unit)); d.append(b, mkE('p', '', sub)); return d; };
+      const arr = () => mkE('div', 'marr', '→');
+      fl.append(box('a', 1, 'Chapas inteiras', nf1.format(Math.max(0, g.est) / R.cpl), 'lotes', `${nf0.format(Math.max(0, g.est))} chapas · no estoque`), arr(),
+        box('b', 2, 'Cortado, esperando CNC', nf1.format(R.agPac), 'pacotes', R.agPc > 0 ? `${nf0.format(R.agPc)} peças${R.ag[0] && R.ag[0].medida ? ' ' + R.ag[0].medida : ''}` : 'nada esperando'), arr(),
+        box('c', 3, 'Acabado, pronto', nf1.format(R.acPac), 'pacotes', `${nf0.format(Math.max(0, R.E.saldo))} peças · pacotes de ${nf0.format(R.P)}`));
+      st.append(fl);
+    }
+    { // ③ conferência
+      const c = mkE('div', 'mconta'); const ok = Math.abs(g.rec - cut - so - g.est) < 0.5;
+      c.append(document.createTextNode('Conferência das chapas: Recebido '), mkE('b', '', nf0.format(g.rec)), document.createTextNode(' − Cortado '), mkE('b', '', nf0.format(cut)), document.createTextNode(' − Outras saídas '), mkE('b', '', nf0.format(so)), document.createTextNode(' = '), mkE('b', '', `${nf0.format(g.est)} em estoque`), mkE('span', ok ? 'ok' : 'bad', ok ? '✓ confere' : 'não confere'));
+      st.append(c);
+    }
+    if (R.peds.length) { // pedidos abertos
+      const w = mkE('div', 'mpeds'); w.append(mkE('span', 'mk', 'Pedidos abertos deste material'));
+      for (const x of R.peds) { const r = mkE('div', 'mped'); const l = mkE('span', ''); l.append(mkE('b', '', nomeOf(x.o)), document.createTextNode(' · ' + (x.o.secc === 'ambas' ? 'as duas seccionadoras' : (ETAPAS[x.o.secc] || x.o.secc)))); r.append(l, mkE('span', '', `${nf1.format(x.feitoL)} de ${nf1.format(x.totL)} lotes · faltam ${nf1.format(Math.max(0, x.totL - x.feitoL))}`)); w.append(r); }
+      st.append(w);
+    }
+    { // movimento com saldo
+      const tb = $('tMov'); tb.replaceChildren();
+      const mv = [];
+      for (const e of S.entradas) if (matKey(e) === k) mv.push({ data: e.data, em: e.em || '', txt: `Entrada${R.cpl > 0 ? ' · ' + lotTxt(e.chapas) : ''}${e.nf ? ' · NF ' + e.nf : ''}`, d: e.chapas });
+      for (const b of S.baixasAll) { if (isUsi(b.etapa)) continue; const o = ordOf(b); if (b.ordem && !o) continue; if (keyOfOrd(o) !== k) continue; const ch = b.qtd * cplOf(o); mv.push({ data: b.data, em: b.em || '', txt: `Corte · ${nomeOf(o)} · ${ETAPAS[b.etapa] || b.etapa}`, d: -ch }); }
+      for (const m of S.saidasMat) if (m.mat === k) mv.push({ data: m.data, em: m.em || '', txt: `Saída de chapas${m.motivo ? ' · ' + m.motivo : ''}`, d: -m.chapas });
+      mv.sort((a, b) => (b.data + b.em).localeCompare(a.data + a.em));
+      let saldo = g.est;
+      if (!mv.length) emptyRow(tb, 4, 'Nenhum movimento deste material.');
+      for (const m of mv) { const tr = document.createElement('tr'); const dl = mkE('td', m.d >= 0 ? 'pos' : 'neg', (m.d >= 0 ? '+' : '−') + nf0.format(Math.abs(m.d))); tr.append(mkE('td', '', ddw(m.data)), mkE('td', 'l', m.txt), dl, mkE('td', '', nf0.format(saldo))); tb.append(tr); saldo -= m.d; }
+      labelTbl(tb.closest('table'));
+    }
     // saídas (corte e pacotes)
     { const tb = $('tSai'); tb.replaceChildren();
       const rows = [];
@@ -3575,7 +3668,7 @@ const MARKUP = `
     S.art = art; S.dl = dl;
     S.canWrite = !!(art && user && await user.canEdit());
     show(curView);
-    try { const k = sessionStorage.getItem('cu-mi'); if (k && curView === 'estoque' && matGroups(model()).some((g) => g.k === k)) openMi(k, sessionStorage.getItem('cu-mitab') || 'ent'); } catch (e) {}
+    try { const k = sessionStorage.getItem('cu-mi'); if (k && curView === 'estoque' && matGroups(model()).some((g) => g.k === k)) openMi(k, sessionStorage.getItem('cu-mitab') || 'mov'); } catch (e) {}
   })();
 })();
 </script>
