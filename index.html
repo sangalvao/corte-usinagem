@@ -2998,7 +2998,7 @@ const MARKUP = `
     if (!list.length) box.append(mkE('p', 'empty', S.pedFil === 'todos' ? 'Nenhum pedido ativo no momento. Os concluídos ficam no histórico, logo abaixo.' : 'Nenhum pedido ativo nesta máquina.'));
     for (const o of list) {
       const id = o ? o.id : 'base', r = F.out.find((q) => q.id === id), s = ordStats(o), cnc = procOf(o) === 'cnc';
-      const c = mkE('button', 'pcard' + (id === S.ordSel ? ' on' : '')); c.type = 'button';
+      const c = mkE('button', 'pcard lcard'); c.type = 'button'; { const [lc, lt] = palOf(o); c.style.setProperty('--lc', lc); c.style.setProperty('--lt', lt); }
       const cP = isCncP(o), uP = usiPcOf(o) / pppOf(o);
       const t = mkE('div', 'pt'); t.append(mkE('b', 'nm', nomeOf(o)), procTag(o));
       c.append(t, mkE('div', 'sub', [o ? o.material : curMat(), o ? o.fabricante : baseCfg().fabricante, o && o.medida].filter(Boolean).join(' · ')));
