@@ -2537,10 +2537,12 @@ const MARKUP = `
     for (const m of S.estoque) { if (m.tipo !== 'contagem_cnc') continue; const k = (m.mat || CURK) + '#' + normM(m.medida || ''); const c = conts.get(k); if (!c || kk(m) > kk(c)) conts.set(k, m); }
     const contOf = (k) => conts.get(k) || conts.get(k.split('#')[0] + '#') || null;
     const depois = (b, c) => !c || kk(b) > kk(c);
+    const janelas = new Map(); for (const cp of (S.compras || [])) if (cp.status === 'aberta') janelas.set(cp.mat, compraJanela(cp));
+    const daCompra = (b, o, c) => { const J = janelas.get(keyOfOrd(o)); return J && c && kk(b) > J.desde && kk(b) <= kk(c) ? 1 - J.fr : 0; };
     for (const b of S.baixasAll) {
       if (!b.ordem) continue; const o = ordOf(b); if (!o) continue;
       if (isUsi(b.etapa)) { if (!isCncP(o) && procOf(o) !== 'cnc') continue; const x = get(o); if (depois(b, contOf(x.k))) x.pecas -= b.qtd * pppOf(o); }
-      else if (!isCncP(o) && procOf(o) === 'cnc') { const x = get(o); if (depois(b, contOf(x.k))) x.pecas += b.qtd * cplOf(o) * ppcOf(o); }
+      else if (!isCncP(o) && procOf(o) === 'cnc') { const x = get(o), ct = contOf(x.k); if (depois(b, ct)) x.pecas += b.qtd * cplOf(o) * ppcOf(o); else x.pecas += b.qtd * cplOf(o) * ppcOf(o) * daCompra(b, o, ct); }
     }
     for (const [k, c] of conts) { const x = g.get(k) || [...g.values()].find((y) => k.endsWith('#') && y.mat === k.slice(0, -1)); if (x) { x.pecas += c.pecas; x.cont = c; } else { const [mat, med] = k.split('#'); g.set(k, { k, mat, nome: '', fab: '', medida: c.medida || med, pecas: c.pecas, ppp: pppKey(mat), hasCorte: false, cont: c }); } }
     return [...g.values()];
@@ -3124,28 +3126,40 @@ const MARKUP = `
   const pacTxt = (pecas, P) => { const n = Math.floor(pecas / P + 1e-9), r = Math.round(pecas - n * P); const pw = n === 1 ? 'pacote' : 'pacotes'; return r > 0 ? `${nf0.format(n)} ${pw} + ${nf0.format(r)} peça${r === 1 ? '' : 's'}` : `${nf0.format(n)} ${pw}`; };
   // ===== Pedido de compra: estoque anterior × pedido novo (o mais antigo sai primeiro)
   const compraAberta = (k) => S.compras.filter((c) => c.mat === k && c.status === 'aberta').sort((a, b) => (b.data + b.em).localeCompare(a.data + a.em))[0] || null;
+  // janela do pedido de compra: desde a primeira entrada dele (chapas e corte) e a partir da abertura (contagem do estoque anterior)
+  function compraJanela(c) {
+    const k = c.mat, kk = (x) => x.data + '|' + (x.em || ''), t0 = c.data + '|' + c.em;
+    const ents = S.entradas.filter((e) => matKey(e) === k && (c.entradas.includes(e.id) || kk(e) > t0));
+    const desde = c.desde || (ents.length ? ents.map(kk).sort()[0] : t0);
+    let cutCh = 0;
+    for (const b of S.baixasAll) { if (!b.ordem || isUsi(b.etapa) || kk(b) <= desde) continue; const o = ordOf(b); if (!o || isCncP(o) || keyOfOrd(o) !== k) continue; cutCh += b.qtd * cplOf(o); }
+    return { k, kk, t0, desde, ents, cutCh, fr: cutCh > 0 ? Math.min(1, c.ant.chapas / cutCh) : 0 };
+  }
   function balanco(M, g, c) {
     if (!c) return null;
-    const k = g.k, t0 = c.data + '|' + c.em, depois = (x) => (x.data + '|' + (x.em || '')) > t0;
-    const doCompra = (e) => c.entradas.includes(e.id) || (matKey(e) === k && depois(e));
-    const recCh = S.entradas.filter((e) => matKey(e) === k && doCompra(e)).reduce((a, e) => a + e.chapas, 0);
-    const recDepois = S.entradas.filter((e) => matKey(e) === k && !c.entradas.includes(e.id) && depois(e)).reduce((a, e) => a + e.chapas, 0);
-    let cutCh = 0, cutCnc = 0, cutDir = 0, usi = 0;
-    for (const b of S.baixasAll) { if (!b.ordem || !depois(b)) continue; const o = ordOf(b); if (!o || keyOfOrd(o) !== k) continue;
-      if (isUsi(b.etapa)) { if (isCncP(o) || procOf(o) === 'cnc') usi += b.qtd * pppOf(o); }
-      else { const ch = b.qtd * cplOf(o); cutCh += ch; if (procOf(o) === 'cnc') cutCnc += ch * ppcOf(o); else cutDir += ch * ppcOf(o); } }
-    const fr = cutCh > 0 ? Math.min(1, c.ant.chapas / cutCh) : 0;
-    const antCh = Math.max(0, c.ant.chapas - cutCh);
-    const antCortDisp = c.ant.cort + cutCnc * fr, usiAnt = Math.min(usi, antCortDisp), antCort = antCortDisp - usiAnt;
-    const sai = S.estoque.filter((m) => (m.mat || CURK) === k && m.tipo === 'saida' && depois(m)).reduce((a, m) => a + m.pecas, 0);
-    const antAcabDisp = c.ant.acab + usiAnt + cutDir * fr, saiAnt = Math.min(sai, antAcabDisp), antAcab = antAcabDisp - saiAnt;
-    const R = matResumo(M, g), totCh = Math.max(0, g.est), totCort = Math.max(0, R.agPc), totAcab = Math.max(0, R.E.saldo);
-    const cpl = c.cpl > 0 ? c.cpl : R.cpl, P = R.P;
-    const novoCh = Math.max(0, totCh - antCh), novoCort = Math.max(0, totCort - antCort), novoAcab = Math.max(0, totAcab - antAcab);
+    const J = compraJanela(c), { kk, t0, desde, fr } = J, k = g.k;
+    const recCh = J.ents.reduce((a, e) => a + e.chapas, 0);
+    const recIni = J.ents.filter((e) => c.entradas.includes(e.id)).reduce((a, e) => a + e.chapas, 0);
+    let cutCh = 0, cutCnc = 0, cutDir = 0, cutCncPos = 0, cutDirPos = 0, usi = 0;
+    for (const b of S.baixasAll) { if (!b.ordem) continue; const o = ordOf(b); if (!o || keyOfOrd(o) !== k) continue; const t = kk(b);
+      if (isUsi(b.etapa)) { if (t > t0 && (isCncP(o) || procOf(o) === 'cnc')) usi += b.qtd * pppOf(o); continue; }
+      if (isCncP(o) || t <= desde) continue;
+      const ch = b.qtd * cplOf(o), pc = ch * ppcOf(o); cutCh += ch;
+      if (procOf(o) === 'cnc') { cutCnc += pc; if (t > t0) cutCncPos += pc; } else { cutDir += pc; if (t > t0) cutDirPos += pc; } }
+    const antCh = Math.max(0, c.ant.chapas - cutCh), cutAnt = cutCh * fr, cutNovo = cutCh - cutAnt;
+    const antCortDisp = c.ant.cort + cutCncPos * fr, usiAnt = Math.min(usi, antCortDisp), antCort = antCortDisp - usiAnt;
+    const novoCortGer = cutCnc * (1 - fr), usiNovo = usi - usiAnt, novoCort = Math.max(0, novoCortGer - usiNovo);
+    const sai = S.estoque.filter((m) => (m.mat || CURK) === k && m.tipo === 'saida' && kk(m) > t0).reduce((a, m) => a + m.pecas, 0);
+    const antAcabDisp = c.ant.acab + usiAnt + cutDirPos * fr, saiAnt = Math.min(sai, antAcabDisp), antAcab = antAcabDisp - saiAnt;
+    const novoAcab = Math.max(0, usiNovo + cutDirPos * (1 - fr) - (sai - saiAnt));
+    const R = matResumo(M, g), cpl = c.cpl > 0 ? c.cpl : R.cpl, P = R.P;
+    const novoCh = Math.max(0, recCh - cutNovo);
     const compradoCh = c.lotes > 0 ? c.lotes * cpl : recCh;
-    return { c, cpl, P, recCh, compradoCh, cortadoNovoCh: Math.max(0, recCh - novoCh), ant: { ch: antCh, cort: antCort, acab: antAcab, ch0: c.ant.chapas, cort0: c.ant.cort, acab0: c.ant.acab, usi: usiAnt, sai: saiAnt },
-      novo: { ch: novoCh, cort: novoCort, acab: novoAcab, usi: usi - usiAnt, sai: sai - saiAnt, cut: Math.max(0, cutCh - c.ant.chapas), ent: recDepois, ch0: Math.max(0, novoCh + Math.max(0, cutCh - c.ant.chapas) - recDepois), cortGer: cutCnc * (1 - fr) }, cutAnt: Math.min(cutCh, c.ant.chapas), tot: { ch: totCh, cort: totCort, acab: totAcab }, usi, sai, cutCh,
-      rende: novoCh * (ppcOfK(k)) / P };
+    return { c, cpl, P, recCh, compradoCh, cortadoNovoCh: cutNovo, cutCh, cutAnt, usi, sai,
+      ant: { ch: antCh, cort: antCort, acab: antAcab, ch0: c.ant.chapas, cort0: c.ant.cort, acab0: c.ant.acab, usi: usiAnt, sai: saiAnt },
+      novo: { ch: novoCh, cort: novoCort, acab: novoAcab, usi: usiNovo, sai: sai - saiAnt, cut: cutNovo, ent: recCh - recIni, ch0: recIni, cortGer: novoCortGer },
+      tot: { ch: antCh + novoCh, cort: antCort + novoCort, acab: antAcab + novoAcab },
+      rende: novoCh * ppcOfK(k) / P };
   }
   const ppcOfK = (k) => { const o = [...S.ordens].reverse().find((x) => x && !isCncP(x) && keyOfOrd(x) === k); return o ? ppcOf(o) : baseCfg().pecas_por_chapa; };
   function drawBalanco(M, g, st) {
@@ -3168,13 +3182,13 @@ const MARKUP = `
     tb.querySelector('th:nth-child(3)').textContent = c.nome;
     const body = mkE('tbody', '');
     const row = (dot, lab, a, n, t) => { const tr = document.createElement('tr'); const td0 = mkE('td', 'l'); td0.append(mkE('i', 'dot ' + dot), document.createTextNode(lab)); tr.append(td0, mkE('td', '', a), mkE('td', '', n), mkE('td', 'b', t)); body.append(tr); };
-    row('d1', 'Chapas inteiras (lotes)', lt(B.ant.ch), lt(B.novo.ch), lt(B.tot.ch));
+    row('d1', 'Chapas inteiras (lotes)', lt(B.ant.ch), `${lt(B.novo.ch)} de ${lt(B.recCh)}`, lt(B.tot.ch));
     row('d2', 'Cortado, esperando CNC (pacotes)', pc(B.ant.cort), pc(B.novo.cort), pc(B.tot.cort));
     row('d3', 'Acabado, pronto (pacotes)', pc(B.ant.acab), pc(B.novo.acab), pc(B.tot.acab));
     tb.append(body); w.append(tb);
     const pr = mkE('div', 'mbal-p');
-    pr.append(mkE('span', '', `${c.nome}: recebido ${lt(B.recCh)} de ${lt(B.compradoCh)} lotes · cortado ${lt(B.cortadoNovoCh)} lotes (${nf0.format(B.recCh > 0 ? B.cortadoNovoCh / B.recCh * 100 : 0)}%) · ainda vai render ${nf1.format(B.rende)} pacotes`));
-    pr.append(mkE('span', '', `Estoque anterior fechado em ${dd(c.data)}: ${lt(B.ant.ch0)} lotes, ${pc(B.ant.cort0)} pacotes cortados, ${pc(B.ant.acab0)} pacotes acabados. Desde então usinou ${pc(B.ant.usi)} pacotes dele.`));
+    pr.append(mkE('span', '', `${c.nome}: começou com ${lt(B.recCh)} lotes · cortado ${lt(B.cortadoNovoCh)} lotes (${nf0.format(B.recCh > 0 ? B.cortadoNovoCh / B.recCh * 100 : 0)}%) = ${pc(B.novo.cortGer)} pacotes · faltam ${lt(B.novo.ch)} lotes, que ainda vão render ${nf1.format(B.rende)} pacotes`));
+    pr.append(mkE('span', '', `Estoque anterior no levantamento de ${dd(c.data)}: ${pc(B.ant.cort0)} pacotes cortados e ${pc(B.ant.acab0)} acabados. Desde então a CNC usinou ${pc(B.ant.usi)} pacotes dele.`));
     w.append(pr); st.append(w);
   }
   function abrirCompra(g) {
@@ -3218,7 +3232,9 @@ const MARKUP = `
     const ids = [...$('cpEnt').querySelectorAll('input:checked')].map((i) => i.value);
     const rec = S.entradas.filter((e) => ids.includes(e.id)).reduce((a, e) => a + e.chapas, 0);
     const R = matResumo(M, g), est = Math.max(0, g.est);
-    const ch = Math.max(0, est - rec), cort = Math.max(0, R.agPc), acab = Math.max(0, R.E.saldo);
+    const kk = (x) => x.data + '|' + (x.em || ''), sel = S.entradas.filter((e) => ids.includes(e.id)), desde = sel.length ? sel.map(kk).sort()[0] : '9';
+    let cutD = 0; for (const b of S.baixasAll) { if (!b.ordem || isUsi(b.etapa) || kk(b) <= desde) continue; const o = ordOf(b); if (!o || isCncP(o) || keyOfOrd(o) !== g.k) continue; cutD += b.qtd * cplOf(o); }
+    const ch = Math.max(0, est + cutD - rec), cort = Math.max(0, R.agPc), acab = Math.max(0, R.E.saldo);
     $('cpAnt').textContent = `${nf1.format(ch / R.cpl)} lotes de chapas · ${nf1.format(cort / R.P)} pacotes cortados · ${nf1.format(acab / R.P)} pacotes acabados`;
     return { ids, ch, cort, acab };
   }
@@ -3237,11 +3253,11 @@ const MARKUP = `
     f('bold', 8.5, [11, 75, 143]); doc.text('INDUSTRIAL MADEIRAS DO BRASIL · CORTE E USINAGEM · BALANÇO DO MATERIAL', X, y);
     try { pdfLogo(doc, X + W - 14, y - 6); } catch (e) {}
     y += 8; f('bold', 18); doc.text(`${g.nome}${g.fab ? ' · ' + g.fab : ''}: estoque anterior x ${c.nome}`, X, y);
-    y += 6; f('normal', 9, [90, 107, 128]); doc.text(`Posição em ${dFull(hoje)} · estoque anterior fechado em ${dd(c.data)}`, X, y); y += 7;
+    y += 6; f('normal', 9, [90, 107, 128]); doc.text(`Posição em ${dFull(hoje)} · pedido novo com ${lt(B.compradoCh)} lotes comprados · estoque anterior fechado em ${dd(c.data)}`, X, y); y += 7;
     const bw = (W - 8) / 3, bh = 46;
     const blocos = [
       ['Estoque anterior', `Fechado em ${dd(c.data)}`, [[lt(B.ant.ch) + ' lotes', 'Chapas inteiras'], [pc(B.ant.cort) + ' pac.', 'Cortado, esperando CNC'], [pc(B.ant.acab) + ' pac.', 'Acabado, pronto']], [138, 155, 176], false],
-      [c.nome, `Recebido ${lt(B.recCh)} de ${lt(B.compradoCh)} lotes · cortado ${lt(B.cortadoNovoCh)}`, [[lt(B.novo.ch) + ' lotes', 'Chapas inteiras'], [pc(B.novo.cort) + ' pac.', 'Cortado, esperando CNC'], [pc(B.novo.acab) + ' pac.', 'Acabado, pronto']], [11, 75, 143], false],
+      [c.nome, `Começou com ${lt(B.recCh)} lotes · cortado ${lt(B.cortadoNovoCh)} lotes · ${pc(B.novo.cortGer)} pacotes`, [[lt(B.novo.ch) + ' de ' + lt(B.recCh) + ' lotes', 'Chapas inteiras'], [pc(B.novo.cort) + ' pac.', 'Cortado, esperando CNC'], [pc(B.novo.acab) + ' pac.', 'Acabado, pronto']], [11, 75, 143], false],
       ['Estoque total', `Ainda vai render ${nf1.format(B.rende)} pacotes`, [[lt(B.tot.ch) + ' lotes', 'Chapas inteiras'], [pc(B.tot.cort) + ' pac.', 'Cortado, esperando CNC'], [pc(B.tot.acab) + ' pac.', 'Acabado, pronto']], [255, 208, 48], true]];
     blocos.forEach(([t, sub, lines, cor, dark], i) => {
       const bx = X + i * (bw + 4);
@@ -3252,7 +3268,7 @@ const MARKUP = `
       lines.forEach(([v, l], j) => { const ly = y + 22 + j * 8.5; f('normal', 9, dark ? [201, 220, 240] : [68, 84, 106]); doc.text(l, bx + 5, ly); f('bold', 12, dark ? [255, 255, 255] : [13, 27, 46]); doc.text(v, bx + bw - 5, ly, { align: 'right' }); });
     });
     y += bh + 8;
-    const cols = ['', 'Saldo no fechamento', 'Entradas', 'Cortado', 'Usinado', 'Saídas', 'Saldo hoje'], cw = [70, 38, 30, 30, 30, 30, 41];
+    const cols = ['', 'Saldo inicial', 'Entradas', 'Cortado', 'Usinado', 'Saídas', 'Saldo hoje'], cw = [70, 38, 30, 30, 30, 30, 41];
     const th = () => { doc.setFillColor(6, 47, 97); doc.rect(X, y, W, 7, 'F'); f('bold', 8, [255, 255, 255]); let cx = X; cols.forEach((t, i) => { doc.text(t, i ? cx + cw[i] - 2 : cx + 2, y + 4.8, i ? { align: 'right' } : undefined); cx += cw[i]; }); y += 7; };
     const tr = (vals, opt) => { opt = opt || {}; if (opt.fill) { doc.setFillColor(...opt.fill); doc.rect(X, y, W, 6.4, 'F'); } let cx = X; vals.forEach((t, i) => { f(opt.bold || i === 0 ? 'bold' : 'normal', 8.6, opt.color || [13, 27, 46]); doc.text(String(t), i ? cx + cw[i] - 2 : cx + 2, y + 4.4, i ? { align: 'right' } : undefined); cx += cw[i]; }); doc.setDrawColor(238, 242, 247); doc.line(X, y + 6.4, X + W, y + 6.4); y += 6.4; };
     th();
@@ -3263,14 +3279,14 @@ const MARKUP = `
     tr(['Total', lt(B.ant.ch0 + B.novo.ch0), p1(B.novo.ent, lt), m1(B.cutCh, lt), '—', '—', lt(B.tot.ch)], { bold: true, fill: [246, 249, 252] });
     tr(['CORTADO, ESPERANDO CNC (PACOTES)'], { fill: [234, 242, 251], color: [11, 75, 143] });
     tr(['Estoque anterior', pc(B.ant.cort0), '—', '—', B.ant.usi > 0 ? '-' + pc(B.ant.usi) : '—', '—', pc(B.ant.cort)]);
-    tr([c.nome, '—', '—', B.novo.cortGer > 0 ? '+' + pc(B.novo.cortGer) : '—', B.novo.usi > 0 ? '-' + pc(B.novo.usi) : '—', '—', pc(B.novo.cort)]);
+    tr([c.nome, '0', '—', B.novo.cortGer > 0 ? '+' + pc(B.novo.cortGer) : '—', B.novo.usi > 0 ? '-' + pc(B.novo.usi) : '—', '—', pc(B.novo.cort)]);
     tr(['Total', pc(B.ant.cort0), '—', B.novo.cortGer > 0 ? '+' + pc(B.novo.cortGer) : '—', B.usi > 0 ? '-' + pc(B.usi) : '—', '—', pc(B.tot.cort)], { bold: true, fill: [246, 249, 252] });
     tr(['ACABADO, PRONTO (PACOTES)'], { fill: [234, 242, 251], color: [11, 75, 143] });
     tr(['Estoque anterior', pc(B.ant.acab0), '—', '—', B.ant.usi > 0 ? '+' + pc(B.ant.usi) : '—', B.ant.sai > 0 ? '-' + pc(B.ant.sai) : '—', pc(B.ant.acab)]);
-    tr([c.nome, '—', '—', '—', B.novo.usi > 0 ? '+' + pc(B.novo.usi) : '—', B.novo.sai > 0 ? '-' + pc(B.novo.sai) : '—', pc(B.novo.acab)]);
+    tr([c.nome, '0', '—', '—', B.novo.usi > 0 ? '+' + pc(B.novo.usi) : '—', B.novo.sai > 0 ? '-' + pc(B.novo.sai) : '—', pc(B.novo.acab)]);
     tr(['Total', pc(B.ant.acab0), '—', '—', B.usi > 0 ? '+' + pc(B.usi) : '—', B.sai > 0 ? '-' + pc(B.sai) : '—', pc(B.tot.acab)], { bold: true, fill: [246, 249, 252] });
     y += 5; f('normal', 7.8, [90, 107, 128]);
-    doc.text(doc.splitTextToSize(`Movimento desde o fechamento do estoque anterior (${dd(c.data)}). Regra: o corte usa primeiro as chapas do estoque anterior; a CNC usina primeiro o cortado do estoque anterior; as saídas de acabados saem primeiro do estoque anterior. ${c.nome}: ${lt(B.recCh)} lotes recebidos de ${lt(B.compradoCh)} comprados.`, W), X, y);
+    doc.text(doc.splitTextToSize(`Pedido novo: desde a primeira entrada (saldo inicial = lotes recebidos). Estoque anterior: desde o levantamento de ${dd(c.data)}. Regra: o corte usa primeiro as chapas do estoque anterior; a CNC usina primeiro o cortado do estoque anterior; as saídas de acabados saem primeiro do estoque anterior. ${c.nome}: ${lt(B.recCh)} lotes recebidos de ${lt(B.compradoCh)} comprados.`, W), X, y);
     f('normal', 7.5, [130, 136, 160]); doc.text(`Balanço do material – ${dFull(hoje)}`, X, 200);
     try { await S.dl.save({ filename: `Balanco-${String(g.nome).replace(/[^\w]+/g, '-')}-${hoje.split('-').reverse().join('-')}.pdf`, data: doc.output('arraybuffer') }); msg.className = 'msg ok'; msg.textContent = 'PDF gerado.'; }
     catch (e) { if (e && e.code === 'declined') msg.textContent = ''; else { msg.className = 'msg err'; msg.textContent = 'Não foi possível baixar o PDF.'; } }
