@@ -1043,7 +1043,7 @@ const MARKUP = `
         <div class="mi">
           <div class="sheet-h"><div><h2 id="dMiT" tabindex="-1" autofocus></h2><p class="hint" id="dMiS"></p></div><button type="button" class="xbtn" id="dMiX" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
           <div class="mtop" id="miStats"></div>
-          <div class="miact"><button class="btn" type="button" id="miEnt"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:-3px;margin-right:6px"><path d="M12 5v14M5 12h14"/></svg>Entrada deste material</button><button class="btn-sec" type="button" id="miSai"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:-3px;margin-right:6px"><path d="M5 12h14"/></svg>Saída deste material</button><button class="btn-sec" type="button" id="miAca"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-3px;margin-right:6px"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/></svg>Saída de acabados</button><button class="btn-sec" type="button" id="qPdf">Relatório PDF</button></div>
+          <div class="miact"><button class="btn" type="button" id="miEnt"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:-3px;margin-right:6px"><path d="M12 5v14M5 12h14"/></svg>Entrada deste material</button><button class="btn-sec" type="button" id="miSai"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:-3px;margin-right:6px"><path d="M5 12h14"/></svg>Saída deste material</button><button class="btn-sec" type="button" id="miAca"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-3px;margin-right:6px"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/></svg>Saída de acabados</button><button class="btn-sec" type="button" id="qPdfS">Relatório simplificado</button><button class="btn-sec" type="button" id="qPdf">Relatório detalhado</button></div>
           <p class="msg" id="qPdfMsg" role="status"></p>
           <div class="seg" role="tablist" aria-label="Registros"><button type="button" role="tab" data-tab="mov" class="on">Movimento</button><button type="button" role="tab" data-tab="ent">Entradas</button><button type="button" role="tab" data-tab="sai">Cortes e saídas</button><button type="button" role="tab" data-tab="pac">Acabados (pacotes)</button></div>
           <div class="tabp" data-tab-p="mov">
@@ -3668,6 +3668,51 @@ const MARKUP = `
       else { msg.className = 'msg err'; msg.textContent = 'Não foi possível baixar o PDF nesta visualização.'; }
     }
   }
+  // ===== Relatório simplificado (diretoria): só o que tem em estoque e a previsão
+  async function gerarPdfSimples(g) {
+    const msg = $('qPdfMsg'); msg.className = 'msg'; msg.textContent = '';
+    if (!S.dl) { msg.className = 'msg err'; msg.textContent = 'Nesta visualização não é possível baixar arquivos.'; return; }
+    if (!window.jspdf || !window.jspdf.jsPDF) { msg.className = 'msg err'; msg.textContent = 'O gerador de PDF não carregou. Recarregue a página e tente de novo.'; return; }
+    const M = model(), R = matResumo(M, g), c = compraAberta(g.k), B = c ? balanco(M, g, c) : null;
+    const cpl = B ? B.cpl : R.cpl, P = B ? B.P : R.P;
+    const T = B ? B.tot : { ch: Math.max(0, g.est), cort: Math.max(0, R.agPc), acab: Math.max(0, R.E.saldo) };
+    const ult = [...S.ordens].reverse().find((o) => o && !isCncP(o) && keyOfOrd(o) === g.k);
+    const cnc = ult ? procOf(ult) === 'cnc' : R.agPc > 0;
+    const V = prevBal({ tot: T, cpl, P }, g);
+    const rende = V.aCortar;
+    const fmtL = (x) => `${nf1.format(x)} ${Math.abs(x - 1) < 1e-9 ? 'lote' : 'lotes'}`;
+    const hoje = todayISO(), agora = new Date(), dsem = SEMANA[agora.getDay()];
+    const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+    const X = 16, W = 178; let y = 20;
+    const f = (st, sz, rgb) => { doc.setFont('helvetica', st); doc.setFontSize(sz); doc.setTextColor(...(rgb || [13, 27, 46])); };
+    f('bold', 8, [11, 75, 143]); doc.text('INDUSTRIAL MADEIRAS DO BRASIL · CORTE E USINAGEM', X, y);
+    try { pdfLogo(doc, X + W - 14, y - 6); } catch (e) {}
+    y += 9; f('bold', 22); doc.text('Posição de estoque', X, y);
+    y += 6; f('normal', 10, [90, 107, 128]); doc.text(`${dsem.charAt(0).toUpperCase() + dsem.slice(1)}, ${dFull(hoje)} · ${pad(agora.getHours())}:${pad(agora.getMinutes())}`, X, y);
+    y += 5; doc.setDrawColor(6, 47, 97); doc.setLineWidth(0.9); doc.line(X, y, X + W, y); doc.setLineWidth(0.2);
+    y += 11; f('bold', 14); doc.text(`${g.nome}${g.fab ? ' · ' + g.fab : ''}`, X, y); y += 6;
+    const bw = (W - 8) / 3, bh = 34;
+    const box = (i, bg, kc, tc, sc, k, n, u, sub) => { const bx = X + i * (bw + 4); doc.setFillColor(...bg); doc.roundedRect(bx, y, bw, bh, 3.5, 3.5, 'F');
+      f('bold', 7.5, kc); doc.text(k, bx + 5, y + 8); f('bold', 24, tc); doc.text(n, bx + 5, y + 20); const nw = doc.getTextWidth(n); f('bold', 10, tc); doc.text(u, bx + 7 + nw, y + 20);
+      if (sub) { f('normal', 8, sc); doc.text(sub, bx + 5, y + 27); } };
+    box(0, [234, 242, 251], [6, 47, 97], [6, 47, 97], [68, 84, 106], 'CHAPAS PARA CORTAR', nf1.format(T.ch / cpl), Math.abs(T.ch / cpl - 1) < 1e-9 ? 'lote' : 'lotes', `${nf0.format(T.ch)} chapas · rendem ${nf1.format(rende)} pacotes`);
+    box(1, [255, 244, 209], [107, 70, 0], [107, 70, 0], [107, 90, 48], 'EM PRODUÇÃO', nf1.format(T.cort / P), 'pacotes', `${nf0.format(T.cort)} peças`);
+    box(2, [6, 47, 97], [255, 208, 48], [255, 255, 255], [201, 220, 240], 'PRONTOS', nf1.format(T.acab / P), 'pacotes', '');
+    y += bh + 5;
+    const ph = 17, prevs = [['CORTE TERMINA', V.dC ? dFull(V.fimC) : '—']];
+    if (cnc) prevs.push(['USINAGEM TERMINA', V.dU ? dFull(V.fimU) : '—']);
+    prevs.push(['PRONTOS NO FIM', `aprox. ${nf0.format(cnc ? V.acabFim : T.acab / P + rende)} pacotes`]);
+    const pw = (W - 4 * (prevs.length - 1)) / prevs.length;
+    prevs.forEach(([k, v], i) => { const bx = X + i * (pw + 4); doc.setDrawColor(219, 228, 239); doc.setLineWidth(0.4); doc.roundedRect(bx, y, pw, ph, 3, 3, 'S'); doc.setLineWidth(0.2);
+      f('bold', 7, [90, 107, 128]); doc.text(k, bx + 5, y + 6.5); f('bold', 13); doc.text(v, bx + 5, y + 13.5); });
+    y += ph + 10;
+    f('normal', 8.4, [68, 84, 106]); doc.setFillColor(246, 249, 252); const leg = doc.splitTextToSize(`Como ler: "Chapas para cortar" é a matéria-prima no estoque.${cnc ? ' "Em produção" é o que já foi cortado e falta usinar.' : ''} "Prontos" são os pacotes acabados, disponíveis para saída. As datas são previsões pela meta das máquinas (dias úteis).`, W - 10);
+    doc.roundedRect(X, y, W, leg.length * 4.2 + 6, 3, 3, 'F'); f('normal', 8.4, [68, 84, 106]); doc.text(leg, X + 5, y + 6);
+    doc.setDrawColor(230, 236, 243); doc.line(X, 282, X + W, 282); f('normal', 7.5, [138, 155, 176]); doc.text('Relatório de estoque simplificado · Industrial Madeiras do Brasil', X, 287); doc.text('Para detalhes, ver o relatório detalhado', X + W, 287, { align: 'right' });
+    try { await S.dl.save({ filename: `Estoque-simplificado-${String(g.nome).replace(/[^\w]+/g, '-')}-${hoje.split('-').reverse().join('-')}.pdf`, data: doc.output('arraybuffer') }); msg.className = 'msg ok'; msg.textContent = 'PDF gerado.'; }
+    catch (e) { if (e && e.code === 'declined') msg.textContent = ''; else { msg.className = 'msg err'; msg.textContent = 'Não foi possível baixar o PDF.'; } }
+  }
+  $('qPdfS').addEventListener('click', () => { const g = matGroups(model()).find((x) => x.k === estKey()); if (g) gerarPdfSimples(g); });
   $('qPdf').addEventListener('click', async () => { const prev = S.ordSel; S.ordSel = pedForKey(estKey()); try { await gerarPdfEst(); } finally { S.ordSel = prev; } });
 
   // ===== Modo TV
