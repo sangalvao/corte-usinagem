@@ -3216,7 +3216,7 @@ const MARKUP = `
     const cx = (t, big, sub, cls) => { const d = mkE('div', 'mprev-c ' + (cls || '')); d.append(mkE('span', 'mk', t), mkE('b', '', big), mkE('span', '', sub)); gr.append(d); };
     cx('Fim do corte', V.dC ? dFull(V.fimC).slice(0, 5) : '—', V.dC ? `${nf1.format(V.lotes)} lotes ÷ ${nf1.format(V.ritmoC)} lotes/dia ≈ ${nf1.format(V.dC)} dias úteis. As chapas acabam aqui.` : 'Sem chapas para cortar.', 'c1');
     cx('Fim da usinagem', V.dU ? dFull(V.fimU).slice(0, 5) : '—', V.dU ? `${nf1.format(V.pacU)} pacotes ÷ ${nf1.format(V.ritmoU)} pac./dia (${V.cnc2 ? 'CNC 1 e 2' : 'só CNC 1'}) ≈ ${nf1.format(V.dU)} dias úteis` : '', 'c2');
-    cx('Estoque geral no fim', `${nf1.format(V.acabFim)} pac.`, `acabados (${pc(B.tot.acab)} de hoje + ${nf1.format(V.pacU)} a usinar), sem contar saídas. Chapas: 0.`, 'c3');
+    cx('Estoque geral no fim', `${nf0.format(Math.floor(V.acabFim + 1e-9))} pac.`, `acabados (${pc(B.tot.acab)} de hoje + ${nf1.format(V.pacU)} a usinar), sem contar saídas. Chapas: 0.`, 'c3');
     pv.append(gr, mkE('p', 'hint', `Próximo pedido: para o corte não parar, as chapas novas precisam chegar até ${V.dC ? dFull(V.fimC) : '—'}.`));
     w.append(pv); st.append(w);
   }
@@ -3326,7 +3326,7 @@ const MARKUP = `
       const cards = [
         ['Fim do corte', V.dC ? dFull(V.fimC) : '—', [`${nf1.format(V.lotes)} lotes de chapas a cortar`, `${nf1.format(V.ritmoC)} lotes/dia (${V.nS} seccionadoras na meta)`, V.dC ? `aprox. ${nf1.format(V.dC)} dias úteis` : ''], [11, 75, 143]],
         ['Fim da usinagem', V.dU ? dFull(V.fimU) : '—', [`${nf1.format(V.pacU)} pacotes a usinar`, `(${pc(B.tot.cort)} cortados + ${nf1.format(V.aCortar)} das chapas)`, `${nf1.format(V.ritmoU)} pac./dia (${V.cnc2 ? 'CNC 1 e CNC 2' : 'só CNC 1'}) · aprox. ${V.dU ? nf1.format(V.dU) : '—'} dias úteis`], [224, 168, 0]],
-        ['Estoque geral no fim', `${nf1.format(V.acabFim)} pacotes`, [`acabados: ${pc(B.tot.acab)} de hoje + ${nf1.format(V.pacU)} a usinar`, 'chapas: 0 · cortado esperando CNC: 0', 'sem contar as saídas até lá'], [31, 138, 70]]];
+        ['Estoque geral no fim', `${nf0.format(Math.floor(V.acabFim + 1e-9))} pacotes`, [`acabados: ${pc(B.tot.acab)} de hoje + ${nf1.format(V.pacU)} a usinar`, 'chapas: 0 · cortado esperando CNC: 0', 'sem contar as saídas até lá'], [31, 138, 70]]];
       cards.forEach(([t, big, lines, cor], i) => { const bx = X + i * (bw2 + 4);
         doc.setFillColor(255, 255, 255); doc.setDrawColor(220, 228, 239); doc.roundedRect(bx, y, bw2, bh2, 3, 3, 'FD'); doc.setFillColor(...cor); doc.rect(bx, y, bw2, 2.2, 'F');
         f('bold', 10, [68, 84, 106]); doc.text(t.toUpperCase(), bx + 5, y + 10); f('bold', 20); doc.text(big, bx + 5, y + 21);
@@ -3698,7 +3698,7 @@ const MARKUP = `
     y += bh + 5;
     const ph = 17, prevs = [['CORTE TERMINA', V.dC ? dFull(V.fimC) : '—']];
     if (cnc) prevs.push(['USINAGEM TERMINA', V.dU ? dFull(V.fimU) : '—']);
-    prevs.push(['PRONTOS NO FIM', `aprox. ${nf0.format(cnc ? V.acabFim : T.acab / P + rende)} pacotes`]);
+    prevs.push(['PRONTOS NO FIM', `${nf0.format(Math.floor((cnc ? V.acabFim : T.acab / P + rende) + 1e-9))} pacotes`]);
     const pw = (W - 4 * (prevs.length - 1)) / prevs.length;
     prevs.forEach(([k, v], i) => { const bx = X + i * (pw + 4); doc.setDrawColor(219, 228, 239); doc.setLineWidth(0.4); doc.roundedRect(bx, y, pw, ph, 3, 3, 'S'); doc.setLineWidth(0.2);
       f('bold', 7, [90, 107, 128]); doc.text(k, bx + 5, y + 6.5); f('bold', 13); doc.text(v, bx + 5, y + 13.5); });
