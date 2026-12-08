@@ -3165,7 +3165,7 @@ const MARKUP = `
     const novoCh = Math.max(0, recCh - cutNovo);
     const compradoCh = c.lotes > 0 ? c.lotes * cpl : recCh;
     return { c, cpl, P, recCh, compradoCh, cortadoNovoCh: cutNovo, cutCh, cutAnt, usi, sai,
-      ant: { ch: antCh, cort: antCort, acab: antAcab, ch0: c.ant.chapas, cort0: c.ant.cort, acab0: c.ant.acab, usi: usiAnt, sai: saiAnt },
+      ant: { ch: antCh, cort: antCort, acab: antAcab + prontAcab, ch0: c.ant.chapas, cort0: c.ant.cort, acab0: c.ant.acab, usi: usiAnt, sai: saiAnt + saiP, ent: entP },
       pront: { ent: entP, sai: saiP, acab: prontAcab },
       novo: { ch: novoCh, cort: novoCort, acab: novoAcab, usi: usiNovo, sai: sai - saiAnt - saiP, cut: cutNovo, ent: recCh - recIni, ch0: recIni, cortGer: novoCortGer },
       tot: { ch: antCh + novoCh, cort: antCort + novoCort, acab: antAcab + novoAcab + prontAcab },
@@ -3205,12 +3205,10 @@ const MARKUP = `
     row('d1', 'Chapas inteiras (lotes)', lt(B.ant.ch), `${lt(B.novo.ch)} de ${lt(B.recCh)}`, lt(B.tot.ch));
     row('d2', 'Cortado, esperando CNC (pacotes)', pc(B.ant.cort), pc(B.novo.cort), pc(B.tot.cort));
     row('d3', 'Acabado, pronto (pacotes)', pc(B.ant.acab), pc(B.novo.acab), pc(B.tot.acab));
-    if (B.pront.ent > 0) row('d4', 'Pacotes comprados prontos', '—', '—', pc(B.pront.acab));
     tb.append(body); w.append(tb);
     const pr = mkE('div', 'mbal-p');
     pr.append(mkE('span', '', `${c.nome}: começou com ${lt(B.recCh)} lotes · cortado ${lt(B.cortadoNovoCh)} lotes (${nf0.format(B.recCh > 0 ? B.cortadoNovoCh / B.recCh * 100 : 0)}%) = ${pc(B.novo.cortGer)} pacotes · faltam ${lt(B.novo.ch)} lotes, que ainda vão render ${nf1.format(B.rende)} pacotes`));
     pr.append(mkE('span', '', `Estoque anterior no levantamento de ${dd(c.data)}: ${pc(B.ant.cort0)} pacotes cortados e ${pc(B.ant.acab0)} acabados. Desde então a CNC usinou ${pc(B.ant.usi)} pacotes dele.`));
-    if (B.pront.ent > 0) pr.append(mkE('span', '', `Pacotes comprados prontos desde ${dd(c.data)}: entraram ${pc(B.pront.ent)}, saíram ${pc(B.pront.sai)}, estão no estoque ${pc(B.pront.acab)}. Estão somados no total dos acabados.`));
     w.append(pr);
     const V = prevBal(B, g), pv = mkE('div', 'mprev');
     pv.append(mkE('span', 'mk', 'Previsão (pela meta, dias úteis)'));
@@ -3289,7 +3287,7 @@ const MARKUP = `
     const blocos = [
       ['Estoque anterior', `Fechado em ${dd(c.data)}`, [[lt(B.ant.ch) + ' lotes', 'Chapas inteiras'], [pc(B.ant.cort) + ' pac.', 'Cortado, esperando CNC'], [pc(B.ant.acab) + ' pac.', 'Acabado, pronto']], [138, 155, 176], false],
       [c.nome, `Começou com ${lt(B.recCh)} lotes · cortado ${lt(B.cortadoNovoCh)} lotes · ${pc(B.novo.cortGer)} pacotes`, [[lt(B.novo.ch) + ' de ' + lt(B.recCh) + ' lotes', 'Chapas inteiras'], [pc(B.novo.cort) + ' pac.', 'Cortado, esperando CNC'], [pc(B.novo.acab) + ' pac.', 'Acabado, pronto']], [11, 75, 143], false],
-      ['Estoque total', B.pront.ent > 0 ? `Acabados incluem ${pc(B.pront.acab)} pac. comprados prontos` : `Ainda vai render ${nf1.format(B.rende)} pacotes`, [[lt(B.tot.ch) + ' lotes', 'Chapas inteiras'], [pc(B.tot.cort) + ' pac.', 'Cortado, esperando CNC'], [pc(B.tot.acab) + ' pac.', 'Acabado, pronto']], [255, 208, 48], true]];
+      ['Estoque total', `Ainda vai render ${nf1.format(B.rende)} pacotes`, [[lt(B.tot.ch) + ' lotes', 'Chapas inteiras'], [pc(B.tot.cort) + ' pac.', 'Cortado, esperando CNC'], [pc(B.tot.acab) + ' pac.', 'Acabado, pronto']], [255, 208, 48], true]];
     blocos.forEach(([t, sub, lines, cor, dark], i) => {
       const bx = X + i * (bw + 4);
       doc.setFillColor(...(dark ? [6, 47, 97] : [255, 255, 255])); doc.setDrawColor(220, 228, 239); doc.roundedRect(bx, y, bw, bh, 3, 3, dark ? 'F' : 'FD');
@@ -3313,9 +3311,8 @@ const MARKUP = `
     tr([c.nome, '0', '—', B.novo.cortGer > 0 ? '+' + pc(B.novo.cortGer) : '—', B.novo.usi > 0 ? '-' + pc(B.novo.usi) : '—', '—', pc(B.novo.cort)]);
     tr(['Total', pc(B.ant.cort0), '—', B.novo.cortGer > 0 ? '+' + pc(B.novo.cortGer) : '—', B.usi > 0 ? '-' + pc(B.usi) : '—', '—', pc(B.tot.cort)], { bold: true, fill: [246, 249, 252] });
     tr(['ACABADO, PRONTO (PACOTES)'], { fill: [234, 242, 251], color: [11, 75, 143] });
-    tr(['Estoque anterior', pc(B.ant.acab0), '—', '—', B.ant.usi > 0 ? '+' + pc(B.ant.usi) : '—', B.ant.sai > 0 ? '-' + pc(B.ant.sai) : '—', pc(B.ant.acab)]);
+    tr(['Estoque anterior', pc(B.ant.acab0), B.ant.ent > 0 ? '+' + pc(B.ant.ent) : '—', '—', B.ant.usi > 0 ? '+' + pc(B.ant.usi) : '—', B.ant.sai > 0 ? '-' + pc(B.ant.sai) : '—', pc(B.ant.acab)]);
     tr([c.nome, '0', '—', '—', B.novo.usi > 0 ? '+' + pc(B.novo.usi) : '—', B.novo.sai > 0 ? '-' + pc(B.novo.sai) : '—', pc(B.novo.acab)]);
-    if (B.pront.ent > 0) tr(['Pacotes comprados prontos', '0', '+' + pc(B.pront.ent), '—', '—', B.pront.sai > 0 ? '-' + pc(B.pront.sai) : '—', pc(B.pront.acab)]);
     tr(['Total', pc(B.ant.acab0), B.pront.ent > 0 ? '+' + pc(B.pront.ent) : '—', '—', B.usi > 0 ? '+' + pc(B.usi) : '—', B.sai > 0 ? '-' + pc(B.sai) : '—', pc(B.tot.acab)], { bold: true, fill: [246, 249, 252] });
     y += 5; f('normal', 7.8, [90, 107, 128]);
     doc.text(doc.splitTextToSize(`Pedido novo: desde a primeira entrada (saldo inicial = lotes recebidos). Estoque anterior: desde o levantamento de ${dd(c.data)}. Regra: o corte usa primeiro as chapas do estoque anterior; a CNC usina primeiro o cortado do estoque anterior; as saídas de acabados saem primeiro do estoque anterior. ${c.nome}: ${lt(B.recCh)} lotes recebidos de ${lt(B.compradoCh)} comprados.`, W), X, y);
