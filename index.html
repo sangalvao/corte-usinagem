@@ -3772,7 +3772,9 @@ const MARKUP = `
   }
   function tvClock() { if (curView !== 'tv') return; const t = new Date(); $('tvHora').textContent = `${pad(t.getHours())}:${pad(t.getMinutes())}`; const dt = t.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' }); $('tvData').textContent = dt.charAt(0).toUpperCase() + dt.slice(1); }
   setInterval(tvClock, 15000);
-  $('tvSair').addEventListener('click', () => { try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} show('painel', true); });
+  const tvSoTv = !!(window.__IMB && window.__IMB.papel === 'tv');
+  if (tvSoTv) { $('tvSair').textContent = 'Sair'; $('tvSair').title = 'Sair desta conta e voltar à tela de entrada'; }
+  $('tvSair').addEventListener('click', () => { try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} if (tvSoTv && window.__imbSair) { window.__imbSair(); return; } show('painel', true); });
   $('tvFull').addEventListener('click', () => { try { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); } catch (e) {} });
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && curView === 'tv' && !document.fullscreenElement) show('painel', true); });
 
