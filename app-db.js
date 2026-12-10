@@ -49,7 +49,29 @@
     loadedAt = data; recarregar(); return {};
   }
 
+  // Relógio do aparelho: se estiver errado, as baixas caem no dia errado. Compara com a hora do servidor.
+  let relogio = null;
+  async function conferirRelogio() {
+    try {
+      const r = await fetch('./config.js?t=' + Date.now(), { method: 'HEAD', cache: 'no-store' });
+      const h = r.headers.get('date'); if (!h) return;
+      const srv = new Date(h).getTime(); if (!srv) return;
+      const diff = Date.now() - srv;
+      relogio = Math.abs(diff) > 5 * 60000 ? { diff, srv } : null;
+      avisoRelogio();
+    } catch (e) { /* sem internet: não dá para conferir */ }
+  }
+  function avisoRelogio() {
+    let el = document.getElementById('avisoRelogio');
+    if (!relogio) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'avisoRelogio'; el.setAttribute('role', 'alert'); document.body.append(el); }
+    const f = (ms) => new Date(ms).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    el.innerHTML = '<b>O relógio deste computador está errado.</b> <span></span>';
+    el.querySelector('span').textContent = 'Aqui mostra ' + f(Date.now()) + ', o certo é ' + f(Date.now() - relogio.diff) + '. Acerte a data, a hora e o fuso horário do Windows. Até lá não dá para lançar.';
+  }
+
   async function salvar(mut) {
+    if (relogio) throw Object.assign(new Error('relogio'), { code: 'relogio' });
     if (me.papel === 'operador') return salvarOperador(mut);
     for (let t = 0; t < 4; t++) {
       const { data: row, error: e1 } = await sb.from('app_state').select('data, updated_at').eq('id', 1).single();
@@ -107,6 +129,7 @@
     const s = document.createElement('script'); s.textContent = $('app').textContent; document.body.append(s);
     extras();
     ouvir();
+    conferirRelogio(); setInterval(conferirRelogio, 10 * 60000);
   }
 
   function extras() {
