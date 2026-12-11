@@ -5,7 +5,14 @@
   const $ = (id) => document.getElementById(id);
   const cfg = window.APP_CONFIG || {};
   const boot = $('boot');
-  const show = (id) => { for (const el of boot.querySelectorAll('[data-step]')) el.hidden = el.dataset.step !== id; boot.hidden = false; };
+  const show = (id) => { for (const el of boot.querySelectorAll('[data-step]')) el.hidden = el.dataset.step !== id; boot.hidden = false; boot.dataset.step = id; };
+  // Tela de entrada: começa só com a marca; tocar na logo abre (ou fecha) as opções de login.
+  const abrirLogin = (abre) => {
+    boot.classList.toggle('fechado', !abre);
+    const lg = $('bLogo'); if (lg) lg.setAttribute('aria-expanded', abre ? 'true' : 'false');
+  };
+  $('bLogo').addEventListener('click', () => { if (boot.dataset.step === 'login') abrirLogin(boot.classList.contains('fechado')); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && boot.dataset.step === 'login' && !boot.hidden && !boot.classList.contains('fechado')) abrirLogin(false); });
   const say = (t, err, el) => { const m = el || $('bMsg'); m.textContent = t || ''; m.className = 'bmsg' + (err ? ' err' : ''); };
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const lsG = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
