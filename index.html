@@ -277,7 +277,14 @@ body.tvmode .main { padding: clamp(14px, 1.8vw, 36px); gap: 0; }
 .tvp b { font-size: 1.35em; overflow-wrap: anywhere; } .tvp .pc { font-size: 1.9em; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; grid-row: span 2; }
 .tvp .m { color: #b8c6dc; font-size: .85em; } .tvp .tvbar { grid-column: 2 / -1; }
 .tvp .tg { font-size: .7em; padding: .15em .6em; border-radius: 999px; background: rgba(255, 255, 255, .12); margin-left: .5em; vertical-align: middle; font-weight: 700; }
-.tvest { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: .8em; }
+.tvest { display: flex; flex-direction: column; gap: .8em; }
+.tveh { background: var(--yellow); color: #062f61; border-radius: 14px; padding: .8em 1.1em; }
+.tveh span { display: block; font-size: .8em; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.tveh .n { display: flex; align-items: baseline; gap: .35em; } .tveh .n b { font-size: 2.6em; line-height: 1.1; font-variant-numeric: tabular-nums; } .tveh .n em { font-style: normal; font-weight: 700; font-size: 1.1em; }
+.tveh .l { font-size: 1.5em; font-weight: 800; font-variant-numeric: tabular-nums; } .tveh small { display: block; font-size: .78em; font-weight: 600; opacity: .8; margin-top: .2em; }
+.tvest2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: .8em; }
+.tvest2 .tve b em { font-style: normal; font-size: .5em; font-weight: 600; color: #b8c6dc; }
+.tve.c2 { box-shadow: inset 4px 0 0 #f0b429; } .tve.c3 { box-shadow: inset 4px 0 0 #2ecc96; }
 .tve { background: rgba(255, 255, 255, .05); border-radius: 12px; padding: .7em .9em; } .tve span { display: block; color: #b8c6dc; font-size: .8em; } .tve b { font-size: 1.7em; font-variant-numeric: tabular-nums; } .tve small { color: #8a9bb8; font-size: .75em; display: block; }
 .tvdias { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .6em; align-items: end; }
 .tvd { display: flex; flex-direction: column; align-items: center; gap: .3em; font-variant-numeric: tabular-nums; }
@@ -1267,7 +1274,7 @@ const MARKUP = `
       <div class="tvrow">
         <section class="tvcard"><h3>Pedidos em produção</h3><div class="tvped" id="tvPed"></div></section>
         <div class="tvcol">
-          <section class="tvcard"><h3>Estoque</h3><div class="tvest" id="tvEst"></div></section>
+          <section class="tvcard"><h3>Estoque <small id="tvEstT"></small></h3><div class="tvest" id="tvEst"></div></section>
           <section class="tvcard"><h3>Últimos dias <small>corte em lotes · usinagem em pacotes</small></h3><div class="tvdias" id="tvDias"></div></section>
         </div>
       </div>
@@ -3945,11 +3952,21 @@ const MARKUP = `
     }
     // estoque
     const eb = $('tvEst'); eb.replaceChildren();
-    const G = matGroups(M).filter((g) => g.est > 0);
-    for (const g of G.slice(0, 3)) { const t = mkE('div', 'tve'); t.append(mkE('span', '', g.nome), mkE('b', '', nf0.format(g.est)), mkE('small', '', `chapas${g.lotes != null ? ' · ' + nf1.format(g.lotes) + ' lotes' : ''}`)); eb.append(t); }
-    const agP = aguardando().reduce((a, x) => a + Math.max(0, x.pecas) / x.ppp, 0);
-    { const t = mkE('div', 'tve'); t.append(mkE('span', '', 'Cortado aguardando CNC'), mkE('b', '', nf1.format(agP)), mkE('small', '', 'pacotes')); eb.append(t); }
-    { let ac = 0; for (const g of matGroups(M)) { const E = estData(M, g.k); ac += Math.max(0, E.saldo) / E.P; } const t = mkE('div', 'tve'); t.append(mkE('span', '', 'Acabados em estoque'), mkE('b', '', nf1.format(ac)), mkE('small', '', 'pacotes')); eb.append(t); }
+    { // só o material principal (Cru 2,5mm): chapas em destaque e, abaixo, cortado e acabado
+      const GS = matGroups(M), g = GS.find((x) => x.k === CURK) || GS.find((x) => compraAberta(x.k)) || GS[0];
+      if (g) { const Z = posicaoMat(g), T = Z.T;
+        $('tvEstT').textContent = `${g.nome}${g.fab ? ' · ' + g.fab : ''}`;
+        const h = mkE('div', 'tveh'); h.append(mkE('span', '', 'Chapas para cortar'));
+        const nn = mkE('div', 'n'); nn.append(mkE('b', '', nf0.format(T.ch)), mkE('em', '', 'chapas')); h.append(nn);
+        h.append(mkE('div', 'l', `${nf1.format(T.ch / Z.cpl)} lotes`));
+        if (Z.V.dC) h.append(mkE('small', '', `rendem ${nf1.format(Z.rende)} pacotes · corte termina ${dd(Z.V.fimC)}`));
+        eb.append(h);
+        const row = mkE('div', 'tvest2');
+        if (Z.cnc) { const t = mkE('div', 'tve c2'); const bb = mkE('b', '', nf1.format(T.cort / Z.P)); bb.append(mkE('em', '', ' pacotes')); t.append(mkE('span', '', 'Cortado, esperando CNC'), bb); row.append(t); }
+        { const t = mkE('div', 'tve c3'); const bb = mkE('b', '', nf1.format(T.acab / Z.P)); bb.append(mkE('em', '', ' pacotes')); t.append(mkE('span', '', 'Acabado, pronto'), bb); row.append(t); }
+        eb.append(row);
+      } else eb.append(mkE('div', 'tvempty', 'Sem material cadastrado.'));
+    }
     // últimos dias
     const db2 = $('tvDias'); db2.replaceChildren(); const bc = baseCfg(); const ds = []; { let d = hoje, g = 0; while (ds.length < 6 && g++ < 30) { if (isWork(d, bc) || S.baixasAll.some((b) => b.data === d)) ds.unshift(d); d = addDay(d, -1); } }
     const DD = ds.map((d) => dayData(M, d)); const top = Math.max(1, ...DD.map((x) => Math.max(x.v.secc1 + x.v.secc2, x.metaCut, x.v.usi, x.metaCnc)));
