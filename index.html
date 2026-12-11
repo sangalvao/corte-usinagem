@@ -3766,7 +3766,39 @@ const MARKUP = `
     y = pdfPosicao(doc, X, W, y, Z, f) + 6;
     const leg = doc.splitTextToSize(`Como ler: 1 é a chapa inteira no estoque.${Z.cnc ? ' 2 já passou pela seccionadora e espera a CNC.' : ''} ${Z.cnc ? '3' : '2'} está pronto para sair. O material passa pelas etapas da esquerda para a direita. As datas são previsões pela meta das máquinas, em dias úteis.`, W - 10);
     f('normal', 8.4, [68, 84, 106]); doc.setFillColor(246, 249, 252); doc.roundedRect(X, y, W, leg.length * 4.2 + 6, 3, 3, 'F'); doc.text(leg, X + 5, y + 6);
-    doc.setDrawColor(230, 236, 243); doc.line(X, 282, X + W, 282); f('normal', 7.5, [138, 155, 176]); doc.text('Relatório de estoque simplificado · Industrial Madeiras do Brasil', X, 287); doc.text('As contas de cada número estão no relatório detalhado', X + W, 287, { align: 'right' });
+    y += leg.length * 4.2 + 6 + 9;
+    // ===== Entradas de chapas e saídas de pacotes prontos no período
+    const kk = (x) => x.data + '|' + (x.em || '');
+    let ini, entsP, t0;
+    if (Z.c) { const J = compraJanela(Z.c); entsP = J.ents; t0 = J.t0; ini = Z.c.data; }
+    else { const b0 = Z.R.E && Z.R.E.base; ini = b0 ? b0.data : addDay(hoje, -30); t0 = b0 ? kk(b0) : ini; entsP = S.entradas.filter((e) => matKey(e) === g.k && e.data >= ini); }
+    entsP = [...entsP].sort((a, b) => kk(a).localeCompare(kk(b)));
+    const iniS = ini; if (entsP.length && entsP[0].data < ini) ini = entsP[0].data;
+    const sais = S.estoque.filter((m) => (m.mat || CURK) === g.k && m.tipo === 'saida' && kk(m) > t0).sort((a, b) => kk(a).localeCompare(kk(b)));
+    const rodS = () => { doc.setDrawColor(230, 236, 243); doc.line(X, 282, X + W, 282); f('normal', 7.5, [138, 155, 176]); doc.text('Relatório de estoque simplificado · Industrial Madeiras do Brasil', X, 287); doc.text('As contas de cada número estão no relatório detalhado', X + W, 287, { align: 'right' }); };
+    const novaPag = (need) => { if (y + need > 279) { rodS(); doc.addPage(); y = 22; } };
+    const RH = 5.6;
+    const tabela = (titulo, sub, cor, cols, rows, total, vazio) => {
+      const alt = 13 + (rows.length + 1) * RH + 4; novaPag(alt <= 250 ? alt : 30);
+      doc.setFillColor(...cor); doc.roundedRect(X, y - 4, 4.6, 4.6, 1.2, 1.2, 'F');
+      f('bold', 11.5); doc.text(titulo, X + 7, y); f('normal', 8.2, [90, 107, 128]); doc.text(sub, X + W, y, { align: 'right' }); y += 6;
+      const head = () => { let cx = X; f('bold', 7, [90, 107, 128]); cols.forEach(([t, w, a]) => { doc.text(t, a === 'r' ? cx + w : cx, y, a === 'r' ? { align: 'right' } : undefined); cx += w; }); doc.setDrawColor(6, 47, 97); doc.setLineWidth(0.5); doc.line(X, y + 2, X + W, y + 2); doc.setLineWidth(0.2); y += 5.8; };
+      head();
+      if (!rows.length) { f('normal', 9, [90, 107, 128]); doc.text(vazio, X, y); y += 8; return; }
+      const linha = (r, bold) => { if (y > 272) { rodS(); doc.addPage(); y = 22; head(); } let cx = X; cols.forEach(([, w, a], i) => { f(bold ? 'bold' : 'normal', 9, bold ? [13, 27, 46] : [44, 56, 74]); const v = String(r[i] == null ? '' : r[i]); doc.text(a === 'r' ? v : doc.splitTextToSize(v, w - 2)[0] || '', a === 'r' ? cx + w : cx, y, a === 'r' ? { align: 'right' } : undefined); cx += w; }); if (!bold) { doc.setDrawColor(230, 236, 243); doc.line(X, y + 2, X + W, y + 2); } y += RH; };
+      rows.forEach((r) => linha(r));
+      doc.setDrawColor(6, 47, 97); doc.setLineWidth(0.5); doc.line(X, y - 3.4, X + W, y - 3.4); doc.setLineWidth(0.2); y += 0.6; linha(total, true); y += 5;
+    };
+    const ltx = (ch) => nf1.format(ch / Z.cpl), pcx = (p) => nf1.format(p / Z.P);
+    const desdeTxt = `desde ${dd(ini)} até hoje`;
+    tabela('Entradas de chapas', desdeTxt, ETQ[0].dot, [['Data', 34, 'l'], ['Nota fiscal / obs.', 74, 'l'], ['Chapas', 34, 'r'], ['Lotes', 36, 'r']],
+      entsP.map((e) => [`${dd(e.data)} (${SEMANA[toD(e.data).getUTCDay()].slice(0, 3)})`, [e.nf ? 'NF ' + e.nf : '', e.obs].filter(Boolean).join(' · ') || '—', nf0.format(e.chapas), ltx(e.chapas)]),
+      [`Total · ${entsP.length} ${entsP.length === 1 ? 'entrada' : 'entradas'}`, '', nf0.format(entsP.reduce((a, e) => a + e.chapas, 0)), ltx(entsP.reduce((a, e) => a + e.chapas, 0)) + ' lotes'], 'Nenhuma entrada de chapas no período.');
+    tabela('Saídas de pacotes prontos', Z.c ? `desde a contagem de ${dd(iniS)} até hoje` : `desde ${dd(iniS)} até hoje`, ETQ[2].dot, [['Data', 34, 'l'], ['Destino / obs.', 74, 'l'], ['Peças', 34, 'r'], ['Pacotes', 36, 'r']],
+      sais.map((m) => [`${dd(m.data)} (${SEMANA[toD(m.data).getUTCDay()].slice(0, 3)})`, m.obs || '—', nf0.format(m.pecas), pcx(m.pecas)]),
+      [`Total · ${sais.length} ${sais.length === 1 ? 'saída' : 'saídas'}`, '', nf0.format(sais.reduce((a, m) => a + m.pecas, 0)), pcx(sais.reduce((a, m) => a + m.pecas, 0)) + ' pac.'], 'Nenhuma saída de pacotes no período.');
+    rodS();
+    const NP = doc.getNumberOfPages(); if (NP > 1) for (let i = 1; i <= NP; i++) { doc.setPage(i); f('normal', 7.5, [138, 155, 176]); doc.text(`Página ${i} de ${NP}`, X + W / 2, 287, { align: 'center' }); }
     await pdfSalvar(doc, `Estoque-simplificado-${String(g.nome).replace(/[^\w]+/g, '-')}-${hoje.split('-').reverse().join('-')}.pdf`, msg);
   }
   // movimento dia a dia desde a abertura da compra (contagem do estoque anterior)
