@@ -3297,7 +3297,7 @@ const MARKUP = `
     f('bold', 8.5, [11, 75, 143]); doc.text('INDUSTRIAL MADEIRAS DO BRASIL · CORTE E USINAGEM · BALANÇO DO MATERIAL', X, y);
     try { pdfLogo(doc, X + W - 14, y - 6); } catch (e) {}
     y += 8; f('bold', 18); doc.text(`${g.nome}${g.fab ? ' · ' + g.fab : ''}: estoque anterior x ${cpNome(c)}`, X, y);
-    y += 6; f('normal', 9, [90, 107, 128]); doc.text(`Posição em ${dFull(hoje)} · pedido novo com ${lt(B.compradoCh)} lotes comprados · estoque anterior fechado em ${dd(c.data)}`, X, y); y += 7;
+    y += 6; f('normal', 9, [90, 107, 128]); doc.text(`Posição em ${dFull(hoje)} · ${cpNome(c)}: recebido ${lt(B.recCh)} lotes · estoque anterior fechado em ${dd(c.data)}`, X, y); y += 7;
     const bw = (W - 8) / 3, bh = 46;
     const blocos = [
       ['Estoque anterior', `Fechado em ${dd(c.data)}`, [[lt(B.ant.ch) + ' lotes', 'Chapas para cortar'], [pc(B.ant.cort) + ' pac.', 'Cortado, esperando CNC'], [pc(B.ant.acab) + ' pac.', 'Acabado, pronto']], [138, 155, 176], false],
@@ -3330,7 +3330,7 @@ const MARKUP = `
     tr([cpNome(c), '0', '—', '—', B.novo.usi > 0 ? '+' + pc(B.novo.usi) : '—', B.novo.sai > 0 ? '-' + pc(B.novo.sai) : '—', pc(B.novo.acab)]);
     tr(['Total', pc(B.ant.acab0), B.pront.ent > 0 ? '+' + pc(B.pront.ent) : '—', '—', B.usi > 0 ? '+' + pc(B.usi) : '—', B.sai > 0 ? '-' + pc(B.sai) : '—', pc(B.tot.acab)], { bold: true, fill: [246, 249, 252] });
     y += 5; f('normal', 7.8, [90, 107, 128]);
-    doc.text(doc.splitTextToSize(`Pedido novo: desde a primeira entrada (saldo inicial = lotes recebidos). Estoque anterior: desde o levantamento de ${dd(c.data)}. Regra: o corte usa primeiro as chapas do estoque anterior; a CNC usina primeiro o cortado do estoque anterior; as saídas de acabados saem primeiro do estoque anterior. ${cpNome(c)}: ${lt(B.recCh)} lotes recebidos de ${lt(B.compradoCh)} comprados.`, W), X, y);
+    doc.text(doc.splitTextToSize(`${cpNome(c)}: saldo inicial = lotes recebidos até a abertura; as entradas seguintes aparecem em Entradas. Estoque anterior: desde o levantamento de ${dd(c.data)}. Regra: o corte usa primeiro as chapas do estoque anterior; a CNC usina primeiro o cortado do estoque anterior; as saídas de acabados saem primeiro do estoque anterior. Mesmos números da tela do estoque e dos relatórios simplificado e detalhado.`, W), X, y);
     f('normal', 7.5, [130, 136, 160]); doc.text(`Balanço do material – ${dFull(hoje)} · página 1 de 2`, X, 200);
     { const V = prevBal(B, g); doc.addPage(); y = 16;
       f('bold', 8.5, [11, 75, 143]); doc.text('INDUSTRIAL MADEIRAS DO BRASIL · CORTE E USINAGEM · BALANÇO DO MATERIAL', X, y);
