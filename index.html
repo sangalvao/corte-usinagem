@@ -256,7 +256,8 @@ body.tvmode .main { padding: clamp(14px, 1.8vw, 36px); gap: 0; }
 .tvm { background: rgba(255, 255, 255, .07); border: 2px solid rgba(255, 255, 255, .08); border-radius: clamp(14px, 1.2vw, 26px); padding: clamp(12px, 1.2vw, 26px); display: flex; flex-direction: column; gap: .5em; }
 .tvm.ok { border-color: rgba(46, 204, 150, .75); background: rgba(18, 165, 125, .16); }
 .tvm.bad { border-color: rgba(255, 208, 48, .55); }
-.tvm.off { opacity: .55; }
+.tvm.off { opacity: .45; }
+.tvm.on { border-color: rgba(143, 205, 251, .7); background: rgba(61, 142, 245, .16); } .tvm.on .st { background: #3d8ef5; color: #fff; } .tvm.on .tvbar i { background: #8fcdfb; }
 .tvm .n { font-weight: 700; font-size: 1.15em; display: flex; justify-content: space-between; gap: .5em; align-items: center; }
 .tvm .v { font-size: 2.9em; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .tvm .v small { font-size: .36em; font-weight: 600; color: #b8c6dc; letter-spacing: 0; }
@@ -4027,12 +4028,18 @@ const MARKUP = `
     // máquinas
     const box = $('tvMaq'); box.replaceChildren();
     for (const r of D.rows.filter((x) => x.k !== 'usi' && !(x.k === 'manual' && !x.real))) {
-      const semMeta = !(r.meta > 0), cls = semMeta ? (r.real > 0 ? '' : 'off') : r.ok ? 'ok' : 'bad';
+      // acesa quando tem pedido ativo para a máquina (ou já produziu hoje); apagada = sem pedido ou em manutenção
+      const mq = maqById(r.k), corte = mq && mq.tipo === 'corte';
+      const peds = ativos().filter((o) => o && (corte ? !isCncP(o) && (o.secc === r.k || o.secc === 'ambas') : isCncP(o) && (o.maquina === r.k || o.maquina === 'ambas')));
+      const manut = mq && mq.tipo !== 'manual' && !maqOn(mq, hoje), semPed = !peds.length && !(r.real > 0);
+      const semMeta = !(r.meta > 0);
+      const cls = manut || semPed ? 'off' : semMeta ? 'on' : r.ok ? 'ok' : 'bad';
       const c = mkE('div', 'tvm ' + cls);
-      const n = mkE('div', 'n'); n.append(mkE('span', '', MAQ[r.k]), mkE('span', 'st', semMeta ? (r.nota || 'Sem meta') : r.ok ? 'Meta batida' : `Faltam ${nf1.format(r.meta - r.real)}`)); c.append(n);
+      const stTxt = manut ? 'Em manutenção' : semPed ? 'Sem pedido' : semMeta ? (r.nota && r.nota !== 'Sem meta' ? r.nota : 'Em produção') : r.ok ? 'Meta batida' : `Faltam ${nf1.format(r.meta - r.real)}`;
+      const n = mkE('div', 'n'); n.append(mkE('span', '', MAQ[r.k]), mkE('span', 'st', stTxt)); c.append(n);
       const v = mkE('div', 'v'); v.append(document.createTextNode(nf1.format(r.real) + ' '), mkE('small', '', semMeta ? r.un : `de ${nf1.format(r.meta)} ${r.un}`)); c.append(v);
       const bar = mkE('div', 'tvbar'), bi = mkE('i'); bi.style.width = (semMeta ? (r.real > 0 ? 100 : 0) : Math.min(100, r.real / r.meta * 100)) + '%'; bar.append(bi); c.append(bar);
-      c.append(mkE('div', 's', semMeta ? '' : `${pct.format(r.meta > 0 ? r.real / r.meta : 0)} da meta do dia`));
+      c.append(mkE('div', 's', semPed || manut ? '' : semMeta ? (peds[0] ? `${nomeOf(peds[0])} · sem meta` : 'sem meta') : `${pct.format(r.meta > 0 ? r.real / r.meta : 0)} da meta do dia`));
       box.append(c);
     }
     // pedidos
