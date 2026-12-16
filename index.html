@@ -175,7 +175,7 @@ dialog.sheet { border: 0; padding: 0; border-radius: 22px; width: min(580px, cal
 dialog.sheet::backdrop { background: rgba(30, 34, 53, .38); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
 dialog.sheet[open] { animation: sheetIn .22s ease-out; }
 @keyframes sheetIn { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
-dialog.sheet > form { padding: 22px; display: flex; flex-direction: column; gap: 18px; }
+dialog.sheet > form, dialog.sheet > .sheet-in { padding: 22px; display: flex; flex-direction: column; gap: 18px; }
 .sheet-h { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
 .sheet-h h2 { margin: 0 0 4px; font-size: 1.15rem; letter-spacing: -.01em; }
 .sheet-h p { margin: 0; }
@@ -257,6 +257,16 @@ body.tvmode .main { padding: clamp(14px, 1.8vw, 36px); gap: 0; }
 .tvm.ok { border-color: rgba(46, 204, 150, .75); background: rgba(18, 165, 125, .16); }
 .tvm.bad { border-color: rgba(255, 208, 48, .55); }
 .tvm.off { opacity: .45; }
+.escolha { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+.esc { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 18px; min-height: 150px; border: 1.5px solid var(--line); border-radius: 18px; background: var(--panel); color: var(--fg); font-family: var(--font); text-align: left; cursor: pointer; transition: transform .12s, box-shadow .12s, border-color .12s; }
+.esc:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(6,47,97,.1); }
+.esc:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.esc .ei { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; margin-bottom: 4px; }
+.esc.ent .ei { background: #e3f5ea; color: #1f8a4c; } .esc.ent:hover:not(:disabled) { border-color: #1f8a4c; }
+.esc.sai .ei { background: #fff1d6; color: #b36b00; } .esc.sai:hover:not(:disabled) { border-color: #c98a00; }
+.esc b { font-size: 1.08rem; } .esc small { font-size: .82rem; color: var(--muted); line-height: 1.35; }
+.esc:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 520px) { .escolha { grid-template-columns: 1fr; } .esc { min-height: 0; } }
 .tvm.on { border-color: rgba(143, 205, 251, .7); background: rgba(61, 142, 245, .16); } .tvm.on .st { background: #3d8ef5; color: #fff; } .tvm.on .tvbar i { background: #8fcdfb; }
 .tvm .n { font-weight: 700; font-size: 1.15em; display: flex; justify-content: space-between; gap: .5em; align-items: center; }
 .tvm .v { font-size: 2.9em; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
@@ -958,7 +968,7 @@ const MARKUP = `
       </section>
 
       <section class="card">
-        <div class="card-h"><h2>Materiais</h2><div class="relbar"><button class="btn-sec" type="button" id="qCadBtn" hidden>Cadastro de materiais</button><button class="btn" type="button" id="qMatBtn" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:-3px;margin-right:6px"><path d="M12 5v14M5 12h14"/></svg>Entrada de material</button><button class="btn-sec" type="button" id="qSaiBtn" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:-3px;margin-right:6px"><path d="M5 12h14"/></svg>Saída de material</button><button class="btn-sec" type="button" id="qAcaBtn" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-3px;margin-right:6px"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/></svg>Saída de acabados</button></div></div>
+        <div class="card-h"><h2>Materiais</h2><div class="relbar"><button class="btn-sec" type="button" id="qCadBtn" hidden>Cadastro de materiais</button><button class="btn" type="button" id="qMatBtn" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:-3px;margin-right:6px"><path d="M12 5v14M5 12h14"/></svg>Entrada de material</button><button class="btn-sec" type="button" id="qSaiBtn" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:-3px;margin-right:6px"><path d="M5 12h14"/></svg>Saída de material</button><button class="btn-sec" type="button" id="qAcaBtn" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-3px;margin-right:6px"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/></svg>Acabados</button></div></div>
         <p class="msg" id="qMatMsg" role="status"></p>
         <div class="pgrid" id="matCards"></div>
         <p class="hint">Toque em um material para ver as entradas, as saídas e o estoque.</p>
@@ -1068,23 +1078,31 @@ const MARKUP = `
         </form>
       </dialog>
 
+      <dialog class="sheet" id="dAcaE" aria-labelledby="dAcaET"><div class="sheet-in">
+        <div class="sheet-h"><div><h2 id="dAcaET">Acabados</h2><p class="hint" id="dAcaES">Pacotes prontos deste material</p></div><button type="button" class="xbtn" id="dAcaEX" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="escolha">
+          <button type="button" class="esc ent" id="acaEnt"><span class="ei" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg></span><b>Entrada de pacotes</b><small>Pacotes prontos que chegaram: compra, devolução, transferência</small></button>
+          <button type="button" class="esc sai" id="acaSai"><span class="ei" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 20V8M6 14l6-6 6 6M5 4h14"/></svg></span><b>Saída de pacotes</b><small id="acaSaiS">Pacotes que saem: expedição, venda, transferência</small></button>
+        </div>
+      </div></dialog>
+
       <dialog class="sheet" id="dAca" aria-labelledby="dAcaT">
         <form id="fAca" novalidate>
           <div class="sheet-h">
-            <div><h2 id="dAcaT">Saída de acabados</h2><p class="hint">Pacotes prontos (usinados no CNC ou cortados direto) que saem do estoque.</p></div>
+            <div><h2 id="dAcaT">Saída de pacotes</h2><p class="hint" id="dAcaS">Pacotes prontos (usinados no CNC ou cortados direto) que saem do estoque.</p></div>
             <button type="button" class="xbtn" id="dAcaX" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           </div>
           <fieldset>
             <legend>Material</legend>
             <div class="sgrid">
-              <label class="f span2">Acabados em estoque<select id="aMat"></select></label>
+              <label class="f span2" id="aMatL">Acabados em estoque<select id="aMat"></select></label>
             </div>
           </fieldset>
           <fieldset>
-            <legend>Saída</legend>
+            <legend id="aLeg">Saída</legend>
             <div class="sgrid">
               <label class="f">Data<input type="date" id="aData"></label>
-              <label class="f">Motivo<select id="aMot"><option value="Expedição / venda">Expedição / venda</option><option value="Transferência">Transferência</option><option value="Avaria / perda">Avaria / perda</option><option value="Ajuste de inventário">Ajuste de inventário</option><option value="Outro">Outro</option></select></label>
+              <label class="f">Motivo<select id="aMot"></select></label>
               <label class="f">Quantidade<input type="number" id="aQtd" min="0" step="any" inputmode="decimal" placeholder="Ex.: 10"></label>
               <label class="f">Unidade<select id="aUn"><option value="pacote">Pacotes</option><option value="peca">Peças avulsas</option></select></label>
               <label class="f">Nota fiscal / documento<input id="aNf" maxlength="80" placeholder="Ex.: NF 12345"></label>
@@ -1100,7 +1118,7 @@ const MARKUP = `
         <div class="mi">
           <div class="sheet-h"><div><h2 id="dMiT" tabindex="-1" autofocus></h2><p class="hint" id="dMiS"></p></div><button type="button" class="xbtn" id="dMiX" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
           <div class="mtop" id="miStats"></div>
-          <div class="miact"><button class="btn" type="button" id="miEnt"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:-3px;margin-right:6px"><path d="M12 5v14M5 12h14"/></svg>Entrada deste material</button><button class="btn-sec" type="button" id="miSai"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:-3px;margin-right:6px"><path d="M5 12h14"/></svg>Saída deste material</button><button class="btn-sec" type="button" id="miAca"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-3px;margin-right:6px"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/></svg>Saída de acabados</button><button class="btn-sec" type="button" id="qPdfS">Relatório simplificado</button><button class="btn-sec" type="button" id="qPdf">Relatório detalhado</button></div>
+          <div class="miact"><button class="btn" type="button" id="miEnt"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:-3px;margin-right:6px"><path d="M12 5v14M5 12h14"/></svg>Entrada deste material</button><button class="btn-sec" type="button" id="miSai"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:-3px;margin-right:6px"><path d="M5 12h14"/></svg>Saída deste material</button><button class="btn-sec" type="button" id="miAca"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-3px;margin-right:6px"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/></svg>Acabados</button><button class="btn-sec" type="button" id="qPdfS">Relatório simplificado</button><button class="btn-sec" type="button" id="qPdf">Relatório detalhado</button></div>
           <p class="msg" id="qPdfMsg" role="status"></p>
           <div class="seg" role="tablist" aria-label="Registros"><button type="button" role="tab" data-tab="mov" class="on">Movimento</button><button type="button" role="tab" data-tab="ent">Entradas</button><button type="button" role="tab" data-tab="sai">Cortes e saídas</button><button type="button" role="tab" data-tab="pac">Acabados (pacotes)</button></div>
           <div class="tabp" data-tab-p="mov">
@@ -2347,36 +2365,62 @@ const MARKUP = `
   });
 
   // ===== Saída de acabados (pacotes prontos)
-  const dAca = $('dAca');
-  let acaGroups = [];
+  const dAca = $('dAca'), dAcaE = $('dAcaE');
+  let acaGroups = [], acaModo = 'saida', acaK = null;
+  const ACA_MOT = { saida: ['Expedição / venda', 'Transferência', 'Avaria / perda', 'Ajuste de inventário', 'Outro'], entrada: ['Compra de pacotes prontos', 'Devolução de cliente', 'Transferência recebida', 'Ajuste de inventário', 'Outro'] };
   function acaList() {
     const M = model();
-    return matGroups(M).map((g) => { const E = estData(M, g.k); return Object.assign({}, g, { saldo: E.saldo, P: E.P }); }).filter((g) => g.saldo > 0.5);
+    return matGroups(M).map((g) => { const E = estData(M, g.k); return Object.assign({}, g, { saldo: E.saldo, P: E.P }); }).filter((g) => acaModo === 'entrada' || g.saldo > 0.5);
   }
+  // botão "Acabados": primeiro escolhe entrada ou saída
+  function openAcaEsc(k) {
+    if (!S.canWrite) return;
+    acaK = k;
+    const M = model(), gs = matGroups(M).map((g) => ({ g, E: estData(M, g.k) }));
+    const temSaldo = k ? gs.some((x) => x.g.k === k && x.E.saldo > 0.5) : gs.some((x) => x.E.saldo > 0.5);
+    const gk = k ? gs.find((x) => x.g.k === k) : null;
+    $('dAcaES').textContent = gk ? `${[gk.g.nome, gk.g.fab].filter(Boolean).join(' · ')} · ${nf1.format(Math.max(0, gk.E.saldo) / gk.E.P)} pacotes em estoque` : 'Pacotes prontos (usinados no CNC, cortados direto ou comprados prontos)';
+    $('acaSai').disabled = !temSaldo; $('acaSaiS').textContent = temSaldo ? 'Pacotes que saem: expedição, venda, transferência' : 'Sem pacotes acabados em estoque';
+    if (typeof dAcaE.showModal === 'function') dAcaE.showModal(); else dAcaE.setAttribute('open', '');
+  }
+  const closeAcaE = () => { if (dAcaE.open) { if (typeof dAcaE.close === 'function') dAcaE.close(); else dAcaE.removeAttribute('open'); } };
+  $('dAcaEX').addEventListener('click', closeAcaE);
+  dAcaE.addEventListener('click', (ev) => { if (ev.target === dAcaE) closeAcaE(); });
+  $('acaEnt').addEventListener('click', () => { closeAcaE(); openAca(acaK, 'entrada'); });
+  $('acaSai').addEventListener('click', () => { closeAcaE(); openAca(acaK, 'saida'); });
   function acaSum() {
     const g = acaGroups.find((x) => x.k === $('aMat').value), el = $('aSum'); el.replaceChildren();
     const b = (t) => Object.assign(document.createElement('b'), { textContent: t }); const tx = (t) => document.createTextNode(t);
-    if (!g) { el.append(tx('Nenhum material com pacotes acabados em estoque.')); return; }
+    if (!g) { el.append(tx(acaModo === 'entrada' ? 'Nenhum material cadastrado.' : 'Nenhum material com pacotes acabados em estoque.')); return; }
     $('aUn').options[0].textContent = `Pacotes de ${nf0.format(g.P)}`;
     const q = numIn('aQtd'), pc = $('aUn').value === 'pacote' ? q * g.P : q;
     el.append(tx('Acabados em estoque: '), b(`${nf1.format(g.saldo / g.P)} pacotes`), tx(` (${nf0.format(g.saldo)} peças)`));
+    if (q > 0 && acaModo === 'entrada') { el.append(document.createElement('br'), tx('Entrada: '), b(`${nf1.format(pc / g.P)} pacotes = ${nf0.format(pc)} peças`), tx(` · fica ${nf1.format((Math.max(0, g.saldo) + pc) / g.P)} pacotes`)); return; }
     if (q > 0) { el.append(document.createElement('br'), tx('Saída: '), b(`${nf1.format(pc / g.P)} pacotes = ${nf0.format(pc)} peças`), tx(` · fica ${nf1.format(Math.max(0, g.saldo - pc) / g.P)} pacotes`)); if (pc > g.saldo + 0.5) { const w = mkE('div', 'warn', 'A saída é maior que o estoque de acabados.'); w.style.marginTop = '4px'; el.append(w); } }
   }
-  function openAca(k) {
+  function openAca(k, modo) {
     if (!S.canWrite) return;
+    acaModo = modo === 'entrada' ? 'entrada' : 'saida';
+    const ent = acaModo === 'entrada';
+    $('dAcaT').textContent = ent ? 'Entrada de pacotes' : 'Saída de pacotes';
+    $('dAcaS').textContent = ent ? 'Pacotes prontos que entram no estoque de acabados (comprados prontos, devolução, transferência).' : 'Pacotes prontos (usinados no CNC ou cortados direto) que saem do estoque.';
+    $('aLeg').textContent = ent ? 'Entrada' : 'Saída';
+    $('aMatL').firstChild.textContent = ent ? 'Material' : 'Acabados em estoque';
+    $('aBtn').textContent = ent ? 'Registrar entrada' : 'Registrar saída';
+    $('aMot').replaceChildren(...ACA_MOT[acaModo].map((t) => new Option(t, t)));
     acaGroups = acaList();
-    $('aMat').replaceChildren(...acaGroups.map((g) => new Option(`${[g.nome, g.fab].filter(Boolean).join(' · ')} — ${nf1.format(g.saldo / g.P)} pacotes de ${nf0.format(g.P)}`, g.k)));
+    $('aMat').replaceChildren(...acaGroups.map((g) => new Option(`${[g.nome, g.fab].filter(Boolean).join(' · ')} — ${nf1.format(Math.max(0, g.saldo) / g.P)} pacotes de ${nf0.format(g.P)}`, g.k)));
     if (k && acaGroups.some((g) => g.k === k)) $('aMat').value = k;
     for (const id of ['aQtd', 'aNf', 'aObs']) $(id).value = '';
-    $('aData').value = todayISO(); $('aMot').value = 'Expedição / venda'; $('aUn').value = 'pacote';
+    $('aData').value = todayISO(); $('aMot').value = ACA_MOT[acaModo][0]; $('aUn').value = 'pacote';
     $('aMsg').className = 'msg'; $('aMsg').textContent = ''; $('aBtn').disabled = false;
     acaSum();
     if (typeof dAca.showModal === 'function') dAca.showModal(); else dAca.setAttribute('open', '');
     try { if (window.matchMedia('(pointer: fine)').matches) setTimeout(() => $('aQtd').focus(), 40); } catch (e) {}
   }
   const closeAca = () => { if (dAca.open) { if (typeof dAca.close === 'function') dAca.close(); else dAca.removeAttribute('open'); } };
-  $('qAcaBtn').addEventListener('click', () => openAca(null));
-  $('miAca').addEventListener('click', () => openAca(estKey()));
+  $('qAcaBtn').addEventListener('click', () => openAcaEsc(null));
+  $('miAca').addEventListener('click', () => openAcaEsc(estKey()));
   $('dAcaX').addEventListener('click', closeAca); $('dAcaC').addEventListener('click', closeAca);
   dAca.addEventListener('click', (ev) => { if (ev.target === dAca) closeAca(); });
   $('aMat').addEventListener('change', acaSum); $('aUn').addEventListener('change', acaSum); $('aQtd').addEventListener('input', acaSum);
@@ -2389,12 +2433,13 @@ const MARKUP = `
     if (!data) { m.textContent = 'Escolha a data.'; return; }
     if (data > todayISO()) { m.textContent = 'A data está no futuro. Confira o dia.'; return; }
     if (!(pecas > 0)) { m.textContent = 'Informe a quantidade.'; $('aQtd').focus(); return; }
-    if (pecas > g.saldo + 0.5) { m.textContent = `A saída (${nf1.format(pecas / g.P)} pacotes) é maior que os acabados em estoque (${nf1.format(g.saldo / g.P)} pacotes).`; return; }
+    if (acaModo === 'saida' && pecas > g.saldo + 0.5) { m.textContent = `A saída (${nf1.format(pecas / g.P)} pacotes) é maior que os acabados em estoque (${nf1.format(g.saldo / g.P)} pacotes).`; return; }
     const obs = [$('aMot').value, $('aNf').value.trim(), $('aObs').value.trim()].filter(Boolean).join(' · ').slice(0, 120);
-    const rec = Object.assign({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), data, tipo: 'saida', pecas, obs, em: new Date().toISOString() }, g.k !== CURK ? { mat: g.k } : {});
+    const ent = acaModo === 'entrada', rotulo = ent ? 'Entrada' : 'Saída';
+    const rec = Object.assign({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), data, tipo: ent ? 'entrada' : 'saida', pecas, obs, em: new Date().toISOString() }, g.k !== CURK ? { mat: g.k } : {});
     $('aBtn').disabled = true;
-    const ok = await save((st) => { st.estoque.push(rec); }, m, `Saída de ${nf1.format(pecas / g.P)} pacotes de ${g.nome} registrada.`);
-    if (ok) { closeAca(); const qm = $('qMatMsg'); qm.className = 'msg ok'; qm.textContent = `Saída de ${nf1.format(pecas / g.P)} pacotes de ${g.nome} (${$('aMot').value}).`; } else $('aBtn').disabled = false;
+    const ok = await save((st) => { st.estoque.push(rec); }, m, `${rotulo} de ${nf1.format(pecas / g.P)} pacotes de ${g.nome} registrada.`);
+    if (ok) { closeAca(); const qm = $('qMatMsg'); qm.className = 'msg ok'; qm.textContent = `${rotulo} de ${nf1.format(pecas / g.P)} pacotes de ${g.nome} (${$('aMot').value}).`; } else $('aBtn').disabled = false;
   });
 
   // ===== Cadastro de materiais
@@ -3566,7 +3611,7 @@ const MARKUP = `
     labelTbl(ts.closest('table'));
     $('qCard').hidden = !S.canWrite;
     $('qPdf').hidden = !S.dl;
-    $('miEnt').hidden = !S.canWrite; $('miSai').hidden = !S.canWrite || !(g.est > 0); $('miAca').hidden = !S.canWrite || !(E.saldo > 0.5);
+    $('miEnt').hidden = !S.canWrite; $('miSai').hidden = !S.canWrite || !(g.est > 0); $('miAca').hidden = !S.canWrite;
     const tb = $('tEst'); tb.replaceChildren();
     const movs = E.all.filter((m) => m.tipo !== 'chapas');
     $('qCount').textContent = `${movs.length} movimento${movs.length === 1 ? '' : 's'}`;
