@@ -216,7 +216,7 @@
   const TIPOM = { corte: { nome: 'Seccionadora', un: 'lotes/dia', desc: 'Corte de chapas' }, cnc: { nome: 'CNC', un: 'pacotes/dia', desc: 'Usinagem' }, manual: { nome: 'Manual', un: '', desc: 'Usinagem sob demanda, sem meta' } };
   const ddm = (s) => (s ? s.split('-').reverse().join('/') : '');
   const maqOnHoje = (m) => { const d = hojeISO(); if (m.removida && d >= m.removida) return false; return m.desde && d < m.desde ? !m.ativa : m.ativa; };
-  const maqSit = (m) => (m.removida ? ['off', `Desativada em ${ddm(m.removida)}`] : m.tipo === 'manual' ? ['dem', 'Sob demanda'] : maqOnHoje(m) ? ['on', 'Ativa'] : ['man', 'Em manutenção' + (m.desde ? ` desde ${ddm(m.desde)}` : '')]);
+  const maqSit = (m) => (m.removida ? ['off', `Desativada em ${ddm(m.removida)}`] : m.tipo === 'manual' ? ['dem', 'Sob demanda'] : !maqOnHoje(m) ? ['man', 'Em manutenção' + (m.desde ? ` desde ${ddm(m.desde)}` : '')] : !(m.meta > 0) ? ['dem', 'Ativa · sem meta'] : maqOnHoje(m) ? ['on', 'Ativa'] : ['man', 'Em manutenção' + (m.desde ? ` desde ${ddm(m.desde)}` : '')]);
   let mAtual = null;
   function desenharMaqs() {
     const l = maqLista(), viv = l.filter((m) => !m.removida);
@@ -227,7 +227,7 @@
       return `<button type="button" class="maq-c mq-${m.tipo}${m.removida ? ' off' : ''}" data-id="${esc(m.id)}" aria-label="${esc(m.nome)}, ${esc(T.nome)}, ${esc(st)}">
         <span class="mq-ic" aria-hidden="true">${m.tipo === 'corte' ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg>' : m.tipo === 'cnc' ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 8v5M9 20h6M12 16v4"/></svg>' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4l6 6-9 9H5v-6z"/></svg>'}</span>
         <b class="mq-n">${esc(m.nome)}</b><span class="mq-t">${esc(T.nome)} · ${esc(T.desc)}</span>
-        <span class="mq-m">${m.tipo === 'manual' ? 'Sem meta' : `Meta <b>${String(m.meta).replace('.', ',')}</b> ${T.un}`}</span>
+        <span class="mq-m">${m.tipo === 'manual' || !(m.meta > 0) ? 'Sem meta · só acompanha' : `Meta <b>${String(m.meta).replace('.', ',')}</b> ${T.un}`}</span>
         <span class="mq-s ${sc}">${esc(st)}</span></button>`; }).join('');
     for (const b of $('mqCards').querySelectorAll('.maq-c')) b.onclick = () => abrirMaqForm(maqLista().find((m) => m.id === b.dataset.id));
   }
@@ -235,14 +235,15 @@
     const d = mkDialog('dMaqE', 'sheet usr-form', `<form id="mqForm" novalidate><div class="sheet-h"><div><h2 id="mqTit">Nova máquina</h2><p class="hint" id="mqSub"></p></div><button type="button" class="xbtn" data-fechar aria-label="Fechar">${X_SVG}</button></div>
         <label class="f">Nome<input id="mqNome" maxlength="30" required autocomplete="off" placeholder="Ex.: CNC 3"></label>
         <fieldset><legend>Tipo</legend><div class="usr-pp" id="mqTipo">${Object.entries(TIPOM).map(([k, t]) => `<label><input type="radio" name="mqTipo" value="${k}"><span><b>${t.nome}</b><small>${t.desc}</small></span></label>`).join('')}</div><span class="hint" id="mqTipoH"></span></fieldset>
-        <label class="f" id="mqMetaL">Meta por dia <span id="mqUn"></span><input id="mqMeta" type="number" min="0.1" step="any" inputmode="decimal"></label>
+        <fieldset id="mqMetaF"><legend>Meta</legend><div class="usr-pp two" id="mqTem"><label><input type="radio" name="mqTem" value="1"><span><b>Com meta por dia</b><small>Entra nas metas, na TV e na previsão</small></span></label><label><input type="radio" name="mqTem" value="0"><span><b>Sem meta</b><small>Só acompanha o que foi feito</small></span></label></div>
+          <label class="f" id="mqMetaL">Meta por dia <span id="mqUn"></span><input id="mqMeta" type="number" min="0.1" step="any" inputmode="decimal"></label></fieldset>
         <fieldset id="mqSitF"><legend>Situação</legend><div class="usr-pp two" id="mqSit"><label><input type="radio" name="mqSit" value="1"><span><b>Ativa</b><small>Entra nas metas e na previsão</small></span></label><label><input type="radio" name="mqSit" value="0"><span><b>Em manutenção</b><small>Fica fora das metas e da previsão</small></span></label></div>
           <label class="f" id="mqDesdeL">Desde<input id="mqDesde" type="date"></label></fieldset>
         <p class="msg" id="mqMsg" role="status"></p>
         <div class="ficha-ft"><button type="button" class="btn-ghost" id="mqDel"></button><button type="button" class="btn-ghost" data-fechar>Cancelar</button><button class="btn" type="submit" id="mqBtn">Salvar máquina</button></div></form>`);
     if (!d.dataset.ok) {
       d.dataset.ok = '1';
-      $('mqTipo').addEventListener('change', maqUi); $('mqSit').addEventListener('change', maqUi);
+      $('mqTipo').addEventListener('change', maqUi); $('mqSit').addEventListener('change', maqUi); $('mqTem').addEventListener('change', maqUi);
       $('mqForm').addEventListener('submit', salvarMaq);
     }
     mAtual = m; say('', false, $('mqMsg'));
@@ -252,6 +253,7 @@
     for (const r of $('mqTipo').querySelectorAll('input')) { r.checked = r.value === (m ? m.tipo : 'cnc'); r.disabled = !!m; }
     $('mqTipoH').textContent = m ? 'O tipo não muda depois de criada, para não misturar o histórico de lotes e pacotes.' : '';
     $('mqMeta').value = m && m.meta > 0 ? m.meta : '';
+    for (const r of $('mqTem').querySelectorAll('input')) r.checked = r.value === (m && !(m.meta > 0) ? '0' : '1');
     const on = m ? maqOnHoje(m) : true;
     for (const r of $('mqSit').querySelectorAll('input')) r.checked = r.value === (on ? '1' : '0');
     $('mqDesde').value = m && m.desde ? m.desde : hojeISO();
@@ -261,7 +263,8 @@
   }
   function maqUi() {
     const t = (document.querySelector('#mqTipo input:checked') || {}).value || 'cnc';
-    $('mqMetaL').hidden = t === 'manual'; $('mqSitF').hidden = t === 'manual';
+    const tem = ((document.querySelector('#mqTem input:checked') || {}).value || '1') === '1';
+    $('mqMetaF').hidden = t === 'manual'; $('mqMetaL').hidden = !tem; $('mqSitF').hidden = t === 'manual';
     $('mqUn').textContent = t === 'corte' ? '(lotes por dia, quando o pedido não tem meta)' : '(pacotes por dia)';
     const on = ((document.querySelector('#mqSit input:checked') || {}).value || '1') === '1';
     const mudou = !mAtual || on !== maqOnHoje(mAtual);
@@ -286,12 +289,13 @@
     ev.preventDefault();
     const nome = $('mqNome').value.trim().replace(/\s+/g, ' ');
     const tipo = mAtual ? mAtual.tipo : (document.querySelector('#mqTipo input:checked') || {}).value;
-    const meta = Number(String($('mqMeta').value).replace(',', '.'));
+    const tem = ((document.querySelector('#mqTem input:checked') || {}).value || '1') === '1';
+    const meta = tem ? Number(String($('mqMeta').value).replace(',', '.')) : 0;
     const on = ((document.querySelector('#mqSit input:checked') || {}).value || '1') === '1';
     const desde = $('mqDesde').value || hojeISO();
     if (!nome) { say('Dê um nome para a máquina.', true, $('mqMsg')); $('mqNome').focus(); return; }
     if (!TIPOM[tipo]) { say('Escolha o tipo da máquina.', true, $('mqMsg')); return; }
-    if (tipo !== 'manual' && !(meta > 0)) { say('Informe a meta por dia (maior que zero).', true, $('mqMsg')); $('mqMeta').focus(); return; }
+    if (tipo !== 'manual' && tem && !(meta > 0)) { say('Informe a meta por dia (maior que zero) ou marque "Sem meta".', true, $('mqMsg')); $('mqMeta').focus(); return; }
     if (maqLista().some((x) => !x.removida && x.id !== (mAtual && mAtual.id) && x.nome.toLowerCase() === nome.toLowerCase())) { say('Já existe uma máquina com esse nome.', true, $('mqMsg')); return; }
     $('mqBtn').disabled = true;
     const id = mAtual ? mAtual.id : 'm' + Date.now().toString(36);

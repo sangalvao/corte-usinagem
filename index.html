@@ -1375,7 +1375,7 @@ const MARKUP = `
     const c = S.cfg || {};
     if (maqMemo && maqMemoSrc === c) return maqMemo;
     const src = Array.isArray(c.maquinas) && c.maquinas.length ? c.maquinas : maqPadrao(c);
-    maqMemo = src.filter((m) => m && m.id).map((m) => ({ id: String(m.id), nome: String(m.nome || m.id).slice(0, 30), tipo: MAQ_TIPO[m.tipo] ? m.tipo : 'corte', meta: Math.max(0, Number(m.meta) || 0), ativa: m.ativa !== false, desde: m.desde || null, criada: m.criada || null, removida: m.removida || null }));
+    maqMemo = src.filter((m) => m && m.id).map((m) => ({ id: String(m.id), nome: String(m.nome || m.id).slice(0, 30), tipo: MAQ_TIPO[m.tipo] ? m.tipo : 'corte', meta: Math.max(0, Number(m.meta) || 0), ativa: m.ativa !== false, desde: m.desde || null, criada: m.criada || null, removida: m.removida || null })).map((m) => Object.assign(m, { semMeta: m.tipo !== 'manual' && !(m.meta > 0) }));
     maqMemoSrc = c; return maqMemo;
   };
   const maqById = (id) => maqs().find((m) => m.id === id) || null;
@@ -1383,7 +1383,9 @@ const MARKUP = `
   const maqOn = (m, d) => { if (!m || (m.removida && d >= m.removida) || (m.criada && d < m.criada)) return false; return m.desde && d < m.desde ? !m.ativa : m.ativa; };
   const maqsT = (t, todas) => maqs().filter((m) => m.tipo === t && (todas || !m.removida));
   const cortesOn = (d) => maqs().filter((m) => m.tipo === 'corte' && maqOn(m, d));
-  const cncsOn = (d) => maqs().filter((m) => m.tipo === 'cnc' && maqOn(m, d));
+  // só as que têm meta entram em metas e previsões (máquina sem meta = só acompanha o que foi feito)
+  const cortesMeta = (d) => cortesOn(d).filter((m) => !m.semMeta);
+  const cncsOn = (d) => maqs().filter((m) => m.tipo === 'cnc' && maqOn(m, d) && !m.semMeta);
   const metaCncDia = (d) => cncsOn(d).reduce((a, m) => a + m.meta, 0);
   const metaCortePad = () => { const l = maqsT('corte').filter((m) => m.ativa && m.meta > 0); return l.length ? l.reduce((a, m) => a + m.meta, 0) / l.length : (Number((S.cfg || {}).lotes_dia_seccionadora) || 9); };
   const isUsi = (e) => { const m = maqById(e); return m ? m.tipo !== 'corte' : e === 'cnc' || e === 'cnc2' || e === 'manual'; };
@@ -1403,7 +1405,7 @@ const MARKUP = `
     MAQN.ambas = cn.length === 2 ? juntaNomes(cn.map((m) => m.nome)) : 'Qualquer CNC';
     for (const m of maqsT('corte', true)) SECN[m.id] = m.nome;
     SECN.ambas = sc.length === 2 ? 'As duas seccionadoras' : 'Todas as seccionadoras';
-    const hoje = todayISO(), st = (m) => m.nome + (m.tipo === 'manual' || maqOn(m, hoje) ? '' : ' (em manutenção)');
+    const hoje = todayISO(), st = (m) => m.nome + (m.tipo === 'manual' || maqOn(m, hoje) ? (m.semMeta ? ' (sem meta)' : '') : ' (em manutenção)');
     const opt = (id, list) => { const el = $(id); if (!el) return; const v = el.value; el.replaceChildren(...list.map(([k, n]) => new Option(n, k))); if ([...el.options].some((o) => o.value === v)) el.value = v; };
     opt('oMaq', [...maqs().filter((m) => !m.removida).map((m) => [m.id, st(m)]), ['geral', 'Setor todo']]);
     opt('oSec', [...sc.map((m) => [m.id, st(m)]), ['ambas', sc.length === 2 ? 'As duas' : 'Todas']]);
@@ -1496,7 +1498,7 @@ const MARKUP = `
     const c = cfg();
     const L = c.chapas_por_lote * c.pecas_por_chapa, P = c.pecas_por_pacote;
     const total = c.lotes * L;
-    const hoje0 = todayISO(), cutRate = cortesOn(hoje0).reduce((a, m) => a + (c.ordem && c.ordem.meta > 0 ? c.ordem.meta : m.meta), 0) * L;
+    const hoje0 = todayISO(), cutRate = cortesMeta(hoje0).reduce((a, m) => a + (c.ordem && c.ordem.meta > 0 ? c.ordem.meta : m.meta), 0) * L;
     const direto = c.processo === 'direto';
     const cncAt = (d) => (direto ? cutRate : metaCncDia(d) * P);
     const cncRate = cncAt(todayISO());
@@ -1629,7 +1631,7 @@ const MARKUP = `
     const sk = Object.keys(byS).sort(), sLast = sk[sk.length - 1] || M.today, bc0 = baseCfg();
     const sFocus = byS[M.today] ? M.today : sLast, sEnd = [M.today, sLast].sort().pop();
     const sDays = []; { let d = sEnd, g = 0; while (sDays.length < 12 && g++ < 90) { if (isWork(d, bc0) || byS[d]) sDays.unshift(d); d = addDay(d, -1); } }
-    const metaSet = (d) => (isWork(d, bc0) ? { cut: cortesOn(d).reduce((a, m) => a + metaSeccDia(m.id, d), 0), cnc: metaCncDia(d) } : { cut: 0, cnc: 0 });
+    const metaSet = (d) => (isWork(d, bc0) ? { cut: cortesMeta(d).reduce((a, m) => a + metaSeccDia(m.id, d), 0), cnc: metaCncDia(d) } : { cut: 0, cnc: 0 });
     drawAct(Object.assign({}, M, { c: bc0 }), byS, sDays.slice(-6), sFocus);
     drawCnc(Object.assign({}, M, { c: bc0 }), byS, sDays, sFocus, metaSet);
     drawGauge(M, byS, sFocus, metaSet);
@@ -1662,7 +1664,7 @@ const MARKUP = `
     const W = Math.max(260, el.clientWidth || 320), H = 190, ml = 24, mr = 4, mt = 14, mb = 24;
     const SM = maqsT('corte', true).filter((m) => !m.removida || ds.some((d) => (byM[d] || {})[m.id] > 0));
     legenda('legAct', SM.map((m) => [maqCor(m.id), m.nome]));
-    const on0 = cortesOn(focus), meta = on0.length ? on0.reduce((a, m) => a + metaSeccDia(m.id, focus), 0) / on0.length : 0;
+    const on0 = cortesMeta(focus), meta = on0.length ? on0.reduce((a, m) => a + metaSeccDia(m.id, focus), 0) / on0.length : 0;
     const vals = ds.map((d) => byM[d] || {});
     const top = niceTop(Math.max(meta * 1.2, 1, ...vals.map((v) => Math.max(0, ...SM.map((m) => v[m.id] || 0)))));
     const y = (v) => mt + (H - mt - mb) * (1 - v / top);
@@ -1735,7 +1737,7 @@ const MARKUP = `
   function drawMachines(M, byM, focus) {
     const c = M.c, v = byM[focus] || {};
     $('mDia').textContent = d2(focus);
-    const list = maqs().filter((m) => !m.removida && !(m.criada && focus < m.criada)).map((m) => [m.id, m.tipo === 'corte' ? 'Corte' : 'Usinagem', m.tipo === 'manual' ? 'dem' : maqOn(m, focus) ? 'on' : 'off', m.tipo === 'manual' ? 'Sob demanda' : maqOn(m, focus) ? 'Ativa' : 'Em manutenção', m.tipo === 'corte' ? 'lotes' : 'pacotes']);
+    const list = maqs().filter((m) => !m.removida && !(m.criada && focus < m.criada)).map((m) => [m.id, m.tipo === 'corte' ? (m.semMeta ? 'Corte · sem meta' : 'Corte') : (m.semMeta ? 'Usinagem · sem meta' : 'Usinagem'), m.tipo === 'manual' ? 'dem' : maqOn(m, focus) ? 'on' : 'off', m.tipo === 'manual' ? 'Sob demanda' : maqOn(m, focus) ? 'Ativa' : 'Em manutenção', m.tipo === 'corte' ? 'lotes' : 'pacotes']);
     const box = $('mList'); box.replaceChildren();
     for (const [k, etapa, st, stTxt, un] of list) {
       const row = document.createElement('div'); row.className = 'mrow';
@@ -1868,7 +1870,7 @@ const MARKUP = `
 
   function drawParams(c) {
     const L = c.chapas_por_lote * c.pecas_por_chapa;
-    $('pResumo').textContent = `${nf0.format(c.lotes)} lotes × ${nf0.format(c.chapas_por_lote)} chapas × ${nf0.format(c.pecas_por_chapa)} peças (1 lote = ${nf0.format(L)} peças) · ${maqs().filter((m) => !m.removida).map((m) => `${m.nome} ${m.tipo === 'manual' ? 'sob demanda' : !maqOn(m, todayISO()) ? 'em manutenção' : nf1.format(m.meta) + (m.tipo === 'corte' ? ' lotes/dia' : ' pacotes/dia')}`).join(' · ')} · pacote de ${nf0.format(c.pecas_por_pacote)} peças · dias úteis de segunda a ${c.sabado ? 'sábado' : 'sexta'} · início ${dd(c.data_inicio)}`;
+    $('pResumo').textContent = `${nf0.format(c.lotes)} lotes × ${nf0.format(c.chapas_por_lote)} chapas × ${nf0.format(c.pecas_por_chapa)} peças (1 lote = ${nf0.format(L)} peças) · ${maqs().filter((m) => !m.removida).map((m) => `${m.nome} ${m.tipo === 'manual' ? 'sob demanda' : !maqOn(m, todayISO()) ? 'em manutenção' : m.semMeta ? 'sem meta' : nf1.format(m.meta) + (m.tipo === 'corte' ? ' lotes/dia' : ' pacotes/dia')}`).join(' · ')} · pacote de ${nf0.format(c.pecas_por_pacote)} peças · dias úteis de segunda a ${c.sabado ? 'sábado' : 'sexta'} · início ${dd(c.data_inicio)}`;
     const f = $('fPar'); f.hidden = !S.canWrite;
     if (!S.canWrite || f.contains(document.activeElement)) return;
     $('pLotes').value = c.lotes; $('pChapas').value = c.chapas_por_lote; $('pPecas').value = c.pecas_por_chapa; $('pPac').value = c.pecas_por_pacote;
@@ -1948,6 +1950,7 @@ const MARKUP = `
       const real = v[m.id] || 0, on = maqOn(m, d);
       if (!on && (m.removida || (m.criada && d < m.criada)) && !real) continue;
       if (m.tipo === 'manual') { lin.push([m.id, 0, real, 'pacotes', 'Sob demanda']); continue; }
+      if (m.semMeta) { lin.push([m.id, 0, real, m.tipo === 'corte' ? 'lotes' : 'pacotes', on ? 'Sem meta' : 'Em manutenção']); continue; }
       if (m.tipo === 'corte') { const mt = work && on ? metaSeccDia(m.id, d) : 0; metaCut += mt; lin.push([m.id, mt, real, 'lotes', on ? '' : 'Em manutenção']); continue; }
       // CNC: em manutenção ou sem lançamento num dia em que a outra CNC operou não conta meta (como antes)
       const parou = on && !real && d < todayISO();
@@ -2155,7 +2158,7 @@ const MARKUP = `
     const rec = S.entradas.filter((e) => e.data <= lim && matKey(e) === k).reduce((a, e) => a + e.chapas, 0);
     const con = cutChapas(k, upTo) + saiCh(k, upTo);
     const need = c.lotes * c.chapas_por_lote;
-    const perDay = cortesOn(todayISO()).reduce((a, m) => a + m.meta, 0) * c.chapas_por_lote;
+    const perDay = cortesMeta(todayISO()).reduce((a, m) => a + m.meta, 0) * c.chapas_por_lote;
     return { rec, con, est: rec - con, need, falta: Math.max(0, need - rec), perDay };
   }
   const normM = (x) => String(x || '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -2659,7 +2662,7 @@ const MARKUP = `
     const hoje = todayISO(); const avg = (m) => { const ds = Object.keys(m).filter((d) => d < hoje).sort().slice(-10); return ds.length ? ds.reduce((a, d) => a + m[d], 0) / ds.length : 0; };
     if (Object.keys(byK).filter((d) => d < hoje).length >= 2) return { v: avg(byK), fonte: 'média real deste material' };
     const a = avg(by); if (a > 0) return { v: a, fonte: 'média real da máquina' };
-    const bc = baseCfg(), mq = maqById(sec); return { v: (mq && mq.meta > 0 ? mq.meta : metaCortePad()) * bc.chapas_por_lote, fonte: 'meta da máquina' };
+    const bc = baseCfg(), mq = maqById(sec); if (mq && mq.semMeta) return { v: 0, fonte: 'máquina sem meta' }; return { v: (mq && mq.meta > 0 ? mq.meta : metaCortePad()) * bc.chapas_por_lote, fonte: 'meta da máquina' };
   }
   const isConcl = (o) => (o ? o.status === 'concluida' : !!baseCfg().base_concluido) || ordStats(o).done;
   const filaList = () => [null, ...S.ordens].filter((o) => (o ? o.status !== 'concluida' : !baseCfg().base_concluido)).sort((a, b) => posOf(a) - posOf(b) || (a ? a.num : 0) - (b ? b.num : 0));
@@ -2668,7 +2671,7 @@ const MARKUP = `
     const W = []; { let d = nextWork(todayISO(), bc), g = 0; while (W.length < 600 && g++ < 1200) { W.push(d); d = nextWork(addDay(d), bc); } }
     const idxOf = (d) => { if (!d) return 0; const i = W.findIndex((x) => x >= d); return i < 0 ? W.length - 1 : i; };
     const free = {}; for (const m of maqsT('corte', true)) free[m.id] = 0;
-    const SC = cortesOn(todayISO()).map((m) => m.id);
+    const SC = cortesMeta(todayISO()).map((m) => m.id);
     const list = filaList(); if (extra) list.push(extra);
     const out = [];
     for (const o of list) {
@@ -2893,7 +2896,8 @@ const MARKUP = `
   const cadDoGrupo = (g) => (g ? S.materiais.find((x) => (g.cur ? isCurMat(x.nome) : normM(x.nome) === normM(g.nome)) && (!g.fab || !x.fabricante || normM(x.fabricante) === normM(g.fab))) || null : null);
   const pecaTxt = (p) => `${p.medida || 'sem medida'} · ${nf0.format(p.ppc)} pç/chapa · meta ${nf1.format(p.meta)} lotes/dia · ${p.proc === 'cnc' ? 'vai p/ CNC' : 'acabado'}`;
   function metaSeccDia(maq, d) {
-    const mq = maqById(maq), padM = mq && mq.meta > 0 ? mq.meta : metaCortePad();
+    const mq = maqById(maq); if (mq && mq.semMeta) return 0;
+    const padM = mq && mq.meta > 0 ? mq.meta : metaCortePad();
     let q = 0, t = 0;
     for (const b of S.baixasAll) { if (b.data !== d || b.etapa !== maq) continue; const o = ordOf(b); const mt = o && o.meta > 0 ? o.meta : padM; q += b.qtd; t += b.qtd / mt; }
     if (q > 0 && t > 0) return q / t;
@@ -3465,7 +3469,7 @@ const MARKUP = `
     const cad = cadDoGrupo(g);
     const metas = peds.map((x) => x.o.meta).filter((v) => v > 0);
     const meta = metas.length ? metas.reduce((a, v) => a + v, 0) / metas.length : (cad && cad.pecas && cad.pecas[0] && cad.pecas[0].meta > 0 ? cad.pecas[0].meta : metaCortePad());
-    const nS = Math.max(1, cortesOn(todayISO()).length);
+    const nS = Math.max(1, cortesMeta(todayISO()).length);
     const dias = meta > 0 ? (Math.max(0, g.est) / cpl) / (meta * nS) : null;
     const P = pppKey(k), E = estData(M, k);
     const ag = aguardando().filter((x) => x.mat === k && x.pecas > 0.5);
@@ -4205,7 +4209,7 @@ const MARKUP = `
       const par = paradaDe(m);
       const st = par ? '<span class="op-st stop"><i></i>Parada</span>' : !maqOn(maqById(m), todayISO()) ? '<span class="op-st stop"><i></i>Em manutenção</span>' : '<span class="op-st"><i></i>Em operação</span>';
       const bc = baseCfg(), hoje = todayISO();
-      const mqO = maqById(m), metaN = !maqOn(mqO, hoje) ? 0 : cnc ? mqO.meta : metaSeccDia(m, hoje);
+      const mqO = maqById(m), semMetaO = !!(mqO && mqO.semMeta), metaN = !maqOn(mqO, hoje) ? 0 : cnc ? mqO.meta : metaSeccDia(m, hoje);
       const unit = cnc ? 'pacotes' : 'lotes';
       const bxHoje = S.baixasAll.filter((b) => b.data === hoje && b.etapa === m);
       const feito = bxHoje.reduce((a, b) => a + b.qtd, 0);
@@ -4237,8 +4241,9 @@ const MARKUP = `
       const prox = peds.filter((x) => !o || x.id !== o.id).slice(0, 2);
       const fila = !cnc ? `<div class="op-card"><span class="op-k">Próximo na fila</span>${prox.length ? prox.map((x) => `<div><b style="font-size:1.1rem">${escH(nomeOf(x))} · ${escH(x.material)}</b><div style="color:#44546a">${escH([x.fabricante, x.medida].filter(Boolean).join(' · '))}</div></div>`).join('') : '<span style="color:#44546a">Nenhum outro pedido para esta máquina.</span>'}</div>` : '';
       root.innerHTML = `<div class="op">${head(OPMAQ[m], st)}<div class="op-b"><div class="op-col">${left}</div><div class="op-col">
-        <div class="op-meta"><div class="op-row"><span class="op-k">Meta de hoje · ${OPMAQ[m]}</span><span style="color:#c9dcf0">${falta > 1e-6 ? 'faltam ' + nf1.format(falta) : 'meta batida!'}</span></div>
-        <div class="n">${nf1.format(feito)} <small>/ ${nf1.format(metaN)} ${unit}</small></div><div class="op-seg" style="grid-template-columns:repeat(${Math.max(1, Math.round(metaN))},minmax(0,1fr))">${seg}</div></div>
+        ${semMetaO ? `<div class="op-meta"><div class="op-row"><span class="op-k">Feito hoje · ${OPMAQ[m]}</span><span style="color:#c9dcf0">sem meta</span></div>
+        <div class="n">${nf1.format(feito)} <small>${unit}</small></div></div>` : `<div class="op-meta"><div class="op-row"><span class="op-k">Meta de hoje · ${OPMAQ[m]}</span><span style="color:#c9dcf0">${falta > 1e-6 ? 'faltam ' + nf1.format(falta) : 'meta batida!'}</span></div>
+        <div class="n">${nf1.format(feito)} <small>/ ${nf1.format(metaN)} ${unit}</small></div><div class="op-seg" style="grid-template-columns:repeat(${Math.max(1, Math.round(metaN))},minmax(0,1fr))">${seg}</div></div>`}
         ${wait}<div class="op-card" style="flex:1"><span class="op-k">${nome ? 'Minhas baixas de hoje' : 'Baixas de hoje'}</span><div class="op-list">${lista}</div></div>${fila}</div></div></div>`;
       root.querySelectorAll('[data-ped]').forEach((b) => b.addEventListener('click', () => { lsS('imb-ped-' + m, b.dataset.ped); drawOp(); }));
       root.querySelectorAll('[data-undo]').forEach((b) => b.addEventListener('click', () => { b.disabled = true; opDesfazer(b.dataset.undo); }));
