@@ -24,7 +24,10 @@
   let loadedAt = null, me = null, started = false;
 
   const PIN_PREFIX = 'imb-pin-';
-  const MAQ = { secc1: 'Secc. 1', secc2: 'Secc. 2', cnc: 'CNC 1', cnc2: 'CNC 2' };
+  const MAQ0 = { secc1: 'Seccionadora 1', secc2: 'Seccionadora 2', cnc: 'CNC 1', cnc2: 'CNC 2' };
+  // máquinas vêm do cadastro do app (window.__imbMaqs); sem ele, as de sempre
+  const maqLista = () => (window.__imbMaqs ? window.__imbMaqs() : Object.entries(MAQ0).map(([id, nome]) => ({ id, nome, tipo: /secc/.test(id) ? 'corte' : 'cnc', ativa: true })));
+  const maqNome = (id) => (maqLista().find((m) => m.id === id) || {}).nome || MAQ0[id] || id;
   const PAPEIS = {
     gestor: { nome: 'Gestor', desc: 'Tudo, inclusive usuários', destino: 'Painel completo do setor' },
     supervisor: { nome: 'Supervisor', desc: 'Lança, não exclui', destino: 'Painel do setor (sem configurações)' },
@@ -147,6 +150,8 @@
       a.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>Usuários';
       a.addEventListener('click', (ev) => { ev.preventDefault(); abrirUsuarios(); });
       nav.append(a);
+      let ab = null; try { ab = sessionStorage.getItem('imb-abrir'); sessionStorage.removeItem('imb-abrir'); } catch (e) {}
+      if (ab === 'maq') setTimeout(() => abrirUsuarios('maq'), 300);
     }
     const box = document.createElement('div'); box.className = 'conta';
     const who = document.createElement('span'); who.textContent = `${me.nome} · ${PAPEIS[me.papel] ? PAPEIS[me.papel].nome : me.papel}`;
@@ -172,7 +177,7 @@
   const slug = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '').slice(0, 30) || 'operador';
   const X_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const iniciais = (n) => String(n || '?').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
-  const maqTxt = (u) => (u.maquinas.length ? u.maquinas.map((m) => MAQ[m] || m).join(', ') : 'Todas as máquinas');
+  const maqTxt = (u) => (u.maquinas.length ? u.maquinas.map(maqNome).join(', ') : 'Todas as máquinas');
   let users = [], atual = null, filtro = 'todos';
   function mkDialog(id, cls, html) {
     let d = $(id); if (d) return d;
@@ -181,22 +186,135 @@
     for (const b of d.querySelectorAll('[data-fechar]')) b.onclick = () => d.close();
     return d;
   }
-  async function abrirUsuarios() {
-    const d = mkDialog('dUsr', 'sheet wide usr', `<div class="mi"><div class="sheet-h"><div><h2>Usuários</h2><p class="hint" id="uRes"></p></div>
-      <div class="usr-hb"><button type="button" class="btn" id="uNovo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Novo usuário</button>
+  async function abrirUsuarios(aba0) {
+    const d = mkDialog('dUsr', 'sheet wide usr', `<div class="mi"><div class="sheet-h"><div><h2 id="uTitL">Usuários</h2><p class="hint" id="uRes"></p></div>
+      <div class="usr-hb"><button type="button" class="btn" id="uNovo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span id="uNovoT">Novo usuário</span></button>
       <button type="button" class="xbtn" data-fechar aria-label="Fechar">${X_SVG}</button></div></div>
-      <div class="usr-fil" role="group" aria-label="Filtrar por papel" id="uFil"></div>
+      <div class="usr-tabs" role="tablist" aria-label="Cadastro"><button type="button" role="tab" data-t="usr" aria-selected="true">Usuários</button><button type="button" role="tab" data-t="maq" aria-selected="false">Máquinas</button></div>
+      <div id="uPanUsr"><div class="usr-fil" role="group" aria-label="Filtrar por papel" id="uFil"></div>
       <p class="msg" id="uMsgL" role="status"></p>
-      <div class="cracha-g" id="uCards"></div></div>`);
-    $('uNovo').onclick = () => abrirForm(null);
+      <div class="cracha-g" id="uCards"></div></div>
+      <div id="uPanMaq" hidden><p class="msg" id="mqMsgL" role="status"></p><div class="maq-g" id="mqCards"></div></div></div>`);
+    for (const b of d.querySelectorAll('.usr-tabs button')) b.onclick = () => aba(b.dataset.t);
+    $('uNovo').onclick = () => (abaAtual === 'maq' ? abrirMaqForm(null) : abrirForm(null));
     d.showModal();
+    aba(aba0 || 'usr');
     await listar();
+  }
+  let abaAtual = 'usr';
+  function aba(t) {
+    abaAtual = t;
+    for (const b of document.querySelectorAll('#dUsr .usr-tabs button')) b.setAttribute('aria-selected', String(b.dataset.t === t));
+    $('uPanUsr').hidden = t !== 'usr'; $('uPanMaq').hidden = t !== 'maq';
+    $('uTitL').textContent = t === 'maq' ? 'Máquinas' : 'Usuários';
+    $('uNovoT').textContent = t === 'maq' ? 'Nova máquina' : 'Novo usuário';
+    if (t === 'maq') desenharMaqs(); else if (users.length) desenhar();
+  }
+
+  // ===== Máquinas (só gestor): nome, tipo, meta por dia e situação. Fica em cfg.maquinas.
+  const hojeISO = () => { const t = new Date(), p = (n) => String(n).padStart(2, '0'); return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`; };
+  const TIPOM = { corte: { nome: 'Seccionadora', un: 'lotes/dia', desc: 'Corte de chapas' }, cnc: { nome: 'CNC', un: 'pacotes/dia', desc: 'Usinagem' }, manual: { nome: 'Manual', un: '', desc: 'Usinagem sob demanda, sem meta' } };
+  const ddm = (s) => (s ? s.split('-').reverse().join('/') : '');
+  const maqOnHoje = (m) => { const d = hojeISO(); if (m.removida && d >= m.removida) return false; return m.desde && d < m.desde ? !m.ativa : m.ativa; };
+  const maqSit = (m) => (m.removida ? ['off', `Desativada em ${ddm(m.removida)}`] : m.tipo === 'manual' ? ['dem', 'Sob demanda'] : maqOnHoje(m) ? ['on', 'Ativa'] : ['man', 'Em manutenção' + (m.desde ? ` desde ${ddm(m.desde)}` : '')]);
+  let mAtual = null;
+  function desenharMaqs() {
+    const l = maqLista(), viv = l.filter((m) => !m.removida);
+    $('uRes').textContent = `${viv.filter((m) => m.tipo === 'corte').length} seccionadoras · ${viv.filter((m) => m.tipo === 'cnc').length} CNCs${viv.some((m) => m.tipo === 'manual') ? ' · manual' : ''}`;
+    const ord = { corte: 0, cnc: 1, manual: 2 };
+    const lista = [...l].sort((a, b) => (!!a.removida - !!b.removida) || ord[a.tipo] - ord[b.tipo]);
+    $('mqCards').innerHTML = lista.map((m) => { const [sc, st] = maqSit(m), T = TIPOM[m.tipo] || TIPOM.corte;
+      return `<button type="button" class="maq-c mq-${m.tipo}${m.removida ? ' off' : ''}" data-id="${esc(m.id)}" aria-label="${esc(m.nome)}, ${esc(T.nome)}, ${esc(st)}">
+        <span class="mq-ic" aria-hidden="true">${m.tipo === 'corte' ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg>' : m.tipo === 'cnc' ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 8v5M9 20h6M12 16v4"/></svg>' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4l6 6-9 9H5v-6z"/></svg>'}</span>
+        <b class="mq-n">${esc(m.nome)}</b><span class="mq-t">${esc(T.nome)} · ${esc(T.desc)}</span>
+        <span class="mq-m">${m.tipo === 'manual' ? 'Sem meta' : `Meta <b>${String(m.meta).replace('.', ',')}</b> ${T.un}`}</span>
+        <span class="mq-s ${sc}">${esc(st)}</span></button>`; }).join('');
+    for (const b of $('mqCards').querySelectorAll('.maq-c')) b.onclick = () => abrirMaqForm(maqLista().find((m) => m.id === b.dataset.id));
+  }
+  function abrirMaqForm(m) {
+    const d = mkDialog('dMaqE', 'sheet usr-form', `<form id="mqForm" novalidate><div class="sheet-h"><div><h2 id="mqTit">Nova máquina</h2><p class="hint" id="mqSub"></p></div><button type="button" class="xbtn" data-fechar aria-label="Fechar">${X_SVG}</button></div>
+        <label class="f">Nome<input id="mqNome" maxlength="30" required autocomplete="off" placeholder="Ex.: CNC 3"></label>
+        <fieldset><legend>Tipo</legend><div class="usr-pp" id="mqTipo">${Object.entries(TIPOM).map(([k, t]) => `<label><input type="radio" name="mqTipo" value="${k}"><span><b>${t.nome}</b><small>${t.desc}</small></span></label>`).join('')}</div><span class="hint" id="mqTipoH"></span></fieldset>
+        <label class="f" id="mqMetaL">Meta por dia <span id="mqUn"></span><input id="mqMeta" type="number" min="0.1" step="any" inputmode="decimal"></label>
+        <fieldset id="mqSitF"><legend>Situação</legend><div class="usr-pp two" id="mqSit"><label><input type="radio" name="mqSit" value="1"><span><b>Ativa</b><small>Entra nas metas e na previsão</small></span></label><label><input type="radio" name="mqSit" value="0"><span><b>Em manutenção</b><small>Fica fora das metas e da previsão</small></span></label></div>
+          <label class="f" id="mqDesdeL">Desde<input id="mqDesde" type="date"></label></fieldset>
+        <p class="msg" id="mqMsg" role="status"></p>
+        <div class="ficha-ft"><button type="button" class="btn-ghost" id="mqDel"></button><button type="button" class="btn-ghost" data-fechar>Cancelar</button><button class="btn" type="submit" id="mqBtn">Salvar máquina</button></div></form>`);
+    if (!d.dataset.ok) {
+      d.dataset.ok = '1';
+      $('mqTipo').addEventListener('change', maqUi); $('mqSit').addEventListener('change', maqUi);
+      $('mqForm').addEventListener('submit', salvarMaq);
+    }
+    mAtual = m; say('', false, $('mqMsg'));
+    $('mqTit').textContent = m ? 'Editar máquina' : 'Nova máquina';
+    $('mqSub').textContent = m ? m.nome : 'Ela aparece na tela do operador, nas metas, na TV e nos relatórios.';
+    $('mqNome').value = m ? m.nome : '';
+    for (const r of $('mqTipo').querySelectorAll('input')) { r.checked = r.value === (m ? m.tipo : 'cnc'); r.disabled = !!m; }
+    $('mqTipoH').textContent = m ? 'O tipo não muda depois de criada, para não misturar o histórico de lotes e pacotes.' : '';
+    $('mqMeta').value = m && m.meta > 0 ? m.meta : '';
+    const on = m ? maqOnHoje(m) : true;
+    for (const r of $('mqSit').querySelectorAll('input')) r.checked = r.value === (on ? '1' : '0');
+    $('mqDesde').value = m && m.desde ? m.desde : hojeISO();
+    $('mqDel').hidden = !m; if (m) { $('mqDel').textContent = m.removida ? 'Reativar máquina' : 'Desativar máquina'; $('mqDel').classList.toggle('danger', !m.removida); $('mqDel').onclick = alternarMaq; }
+    $('mqBtn').disabled = false; maqUi();
+    d.showModal(); if (!m) $('mqNome').focus();
+  }
+  function maqUi() {
+    const t = (document.querySelector('#mqTipo input:checked') || {}).value || 'cnc';
+    $('mqMetaL').hidden = t === 'manual'; $('mqSitF').hidden = t === 'manual';
+    $('mqUn').textContent = t === 'corte' ? '(lotes por dia, quando o pedido não tem meta)' : '(pacotes por dia)';
+    const on = ((document.querySelector('#mqSit input:checked') || {}).value || '1') === '1';
+    const mudou = !mAtual || on !== maqOnHoje(mAtual);
+    $('mqDesdeL').hidden = (!mAtual && on) || (!mudou && !(mAtual && mAtual.desde));
+    $('mqDesdeL').firstChild.textContent = on ? 'Ativa desde' : 'Em manutenção desde';
+    if (mudou && mAtual && $('mqDesde').value === (mAtual.desde || '')) $('mqDesde').value = hojeISO();
+  }
+  const syncLegado = (cfg, l) => {
+    const sc = l.filter((m) => !m.removida && m.tipo === 'corte' && m.ativa && m.meta > 0);
+    const c = Object.assign({}, cfg || {}, { maquinas: l });
+    if (sc.length) { c.seccionadoras = sc.length; c.lotes_dia_seccionadora = sc.reduce((a, m) => a + m.meta, 0) / sc.length; }
+    return c;
+  };
+  async function gravarMaqs(muda, okTxt, msgEl) {
+    try {
+      await salvar((st) => { const base = (st.cfg && Array.isArray(st.cfg.maquinas) && st.cfg.maquinas.length) ? st.cfg.maquinas : maqLista(); const l = base.map((x) => Object.assign({}, x)); muda(l); st.cfg = syncLegado(st.cfg, l); });
+      try { sessionStorage.setItem('imb-abrir', 'maq'); } catch (e) {}
+      say(okTxt + ' Atualizando…', false, msgEl); return true;
+    } catch (e) { say(e && e.code === 'conflict' ? 'Outra pessoa salvou ao mesmo tempo. Tente de novo.' : 'Não foi possível salvar: ' + ((e && e.message) || 'erro'), true, msgEl); return false; }
+  }
+  async function salvarMaq(ev) {
+    ev.preventDefault();
+    const nome = $('mqNome').value.trim().replace(/\s+/g, ' ');
+    const tipo = mAtual ? mAtual.tipo : (document.querySelector('#mqTipo input:checked') || {}).value;
+    const meta = Number(String($('mqMeta').value).replace(',', '.'));
+    const on = ((document.querySelector('#mqSit input:checked') || {}).value || '1') === '1';
+    const desde = $('mqDesde').value || hojeISO();
+    if (!nome) { say('Dê um nome para a máquina.', true, $('mqMsg')); $('mqNome').focus(); return; }
+    if (!TIPOM[tipo]) { say('Escolha o tipo da máquina.', true, $('mqMsg')); return; }
+    if (tipo !== 'manual' && !(meta > 0)) { say('Informe a meta por dia (maior que zero).', true, $('mqMsg')); $('mqMeta').focus(); return; }
+    if (maqLista().some((x) => !x.removida && x.id !== (mAtual && mAtual.id) && x.nome.toLowerCase() === nome.toLowerCase())) { say('Já existe uma máquina com esse nome.', true, $('mqMsg')); return; }
+    $('mqBtn').disabled = true;
+    const id = mAtual ? mAtual.id : 'm' + Date.now().toString(36);
+    const ok = await gravarMaqs((l) => {
+      let x = l.find((q) => q.id === id);
+      if (!x) { x = { id, tipo, criada: hojeISO(), ativa: true }; l.push(x); }
+      x.nome = nome; x.meta = tipo === 'manual' ? 0 : meta;
+      if (tipo !== 'manual') { const antes = mAtual ? maqOnHoje(mAtual) : null; if (antes === null) { x.ativa = on; x.desde = on ? null : desde; } else if (antes !== on) { x.ativa = on; x.desde = desde; } }
+    }, mAtual ? 'Máquina salva.' : `${nome} cadastrada.`, $('mqMsg'));
+    if (!ok) $('mqBtn').disabled = false;
+  }
+  async function alternarMaq() {
+    const m = mAtual; if (!m) return;
+    if (!m.removida && !confirm(`Desativar ${m.nome}? Ela some da tela do operador, das metas e da TV. O histórico de baixas continua nos relatórios.`)) return;
+    $('mqDel').disabled = true;
+    const ok = await gravarMaqs((l) => { const x = l.find((q) => q.id === m.id); if (x) x.removida = m.removida ? null : hojeISO(); }, m.removida ? `${m.nome} reativada.` : `${m.nome} desativada.`, $('mqMsg'));
+    if (!ok) $('mqDel').disabled = false;
   }
   async function listar() {
     const { data, error } = await sb.from('membros').select('email, nome, papel, maquinas, ativo').order('nome');
     if (error) { say('Não foi possível carregar os usuários: ' + error.message, true, $('uMsgL')); return; }
     users = (data || []).map((u) => Object.assign({}, u, { papel: papelDe(u.papel), maquinas: u.maquinas || [], ativo: u.ativo !== false }));
-    desenhar();
+    if (abaAtual === 'usr') desenhar();
   }
   function desenhar() {
     $('uRes').textContent = `${users.filter((u) => u.ativo).length} ativos · ${users.filter((u) => u.ativo && u.papel === 'operador').length} operadores`;
@@ -251,7 +369,6 @@
         <div class="ficha-ft"><button type="button" class="btn-ghost" data-fechar>Cancelar</button><button class="btn" type="submit" id="uBtn">Salvar usuário</button></div></form>`);
     if (!$('uPapel').children.length) {
       $('uPapel').innerHTML = Object.entries(PAPEIS).map(([k, p]) => `<label><input type="radio" name="uPapel" value="${k}"><span><b>${p.nome}</b><small>${p.desc}</small></span></label>`).join('');
-      $('uMaq').innerHTML = Object.entries(MAQ).map(([k, n]) => `<label><input type="checkbox" value="${k}"><span>${n}</span></label>`).join('');
       $('uPapel').addEventListener('change', papelUi);
       $('uForm').addEventListener('submit', salvarUsuario);
     }
@@ -261,6 +378,7 @@
     $('uNome').value = u ? (u.nome || '') : '';
     (mm(u ? u.papel : 'operador') || mm('operador')).checked = true;
     $('uPin').value = ''; $('uPinH').textContent = u ? 'Deixe em branco para manter o PIN atual.' : 'O operador digita no computador da máquina para entrar.';
+    $('uMaq').innerHTML = maqLista().filter((m) => !m.removida && m.tipo !== 'manual').map((m) => `<label><input type="checkbox" value="${esc(m.id)}"><span>${esc(m.nome)}</span></label>`).join('');
     for (const c of $('uMaq').querySelectorAll('input')) c.checked = !!(u && u.maquinas.includes(c.value));
     $('uEmail').value = u && u.papel !== 'operador' ? u.email : ''; $('uEmail').disabled = !!u;
     $('uSenha').value = ''; $('uSenhaL').textContent = u ? 'nova (opcional)' : 'inicial'; $('uSenhaH').textContent = u ? 'Deixe em branco para manter a senha atual.' : 'Mínimo 6 caracteres.';
