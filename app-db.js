@@ -33,10 +33,11 @@
     supervisor: { nome: 'Supervisor', desc: 'Lança, não exclui', destino: 'Painel do setor (sem configurações)' },
     operador: { nome: 'Operador', desc: 'Só a tela da máquina', destino: 'Tela da máquina do computador onde entrar' },
     tv: { nome: 'TV', desc: 'Só exibe o Modo TV', destino: 'Modo TV, em tela cheia' },
+    recebimento: { nome: 'Recebimento', desc: 'Lança as notas de entrada', destino: 'Entrada de notas e consulta do estoque' },
   };
   const papelDe = (p) => (p === 'editor' ? 'gestor' : p === 'leitor' ? 'tv' : p);
 
-  const ARR = ['ordens', 'baixas', 'ocorrencias', 'entradas', 'estoque', 'materiais', 'saidas_mat', 'compras'];
+  const ARR = ['ordens', 'baixas', 'ocorrencias', 'entradas', 'estoque', 'materiais', 'saidas_mat', 'compras', 'notas', 'notas_depara'];
   const norm = (d) => { const st = Object.assign({}, d || {}); for (const k of ARR) if (!Array.isArray(st[k])) st[k] = []; return st; };
   const ids = (a) => new Set((a || []).map((x) => x && x.id));
   const recarregar = () => setTimeout(() => location.reload(), 600);
@@ -56,6 +57,24 @@
     }
     const { data, error } = await sb.rpc('operador_lancar', { p_add: add, p_del: del, p_upd: upd });
     if (error) throw Object.assign(new Error(error.message), { code: /permiss|liberad/i.test(error.message) ? 'not_writer' : 'net' });
+    loadedAt = data; recarregar(); return {};
+  }
+
+  // Recebimento: só acrescenta notas, entradas de chapa e de pacotes prontos, materiais novos e nomes da nota;
+  // e completa número/fornecedor/observação das notas. O resto do estado não muda por ele.
+  async function salvarRecebimento(mut) {
+    const { data: row, error: e1 } = await sb.from('app_state').select('data').eq('id', 1).single();
+    if (e1) throw Object.assign(new Error(e1.message), { code: 'net' });
+    const antes = norm(row.data), st = JSON.parse(JSON.stringify(antes));
+    mut(st);
+    const add = [], upd = [];
+    for (const col of ['notas', 'entradas', 'estoque', 'materiais', 'notas_depara']) {
+      const a = new Map((antes[col] || []).map((x) => [x && x.id, x]));
+      for (const x of st[col] || []) { if (!x) continue; if (!a.has(x.id)) add.push(Object.assign({ _col: col }, x)); else if (col === 'notas' && JSON.stringify(a.get(x.id)) !== JSON.stringify(x)) upd.push({ _col: 'notas', id: x.id, nf: x.nf || '', fornecedor: x.fornecedor || '', obs: x.obs || '' }); }
+    }
+    if (!add.length && !upd.length) return {};
+    const { data, error } = await sb.rpc('notas_lancar', { p_add: add, p_upd: upd });
+    if (error) throw Object.assign(new Error(error.message), { code: /permiss/i.test(error.message) ? 'not_writer' : 'net' });
     loadedAt = data; recarregar(); return {};
   }
 
@@ -83,6 +102,7 @@
   async function salvar(mut) {
     if (relogio) throw Object.assign(new Error('relogio'), { code: 'relogio' });
     if (me.papel === 'operador') return salvarOperador(mut);
+    if (me.papel === 'recebimento') return salvarRecebimento(mut);
     for (let t = 0; t < 4; t++) {
       const { data: row, error: e1 } = await sb.from('app_state').select('data, updated_at').eq('id', 1).single();
       if (e1) throw Object.assign(new Error(e1.message), { code: 'net' });
@@ -145,6 +165,7 @@
   function extras() {
     const nav = document.querySelector('.nav'); if (!nav) return;
     if (me.papel === 'supervisor') { const p = nav.querySelector('a[data-go="params"]'); if (p) p.hidden = true; }
+    if (me.papel === 'recebimento') { for (const a of nav.querySelectorAll('a[data-go]')) a.hidden = !['notas', 'estoque'].includes(a.dataset.go); for (const h of nav.querySelectorAll('h3')) h.hidden = true; }
     if (me.papel === 'gestor') {
       const a = document.createElement('a'); a.href = '#usuarios'; a.id = 'navUsuarios';
       a.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>Usuários';
@@ -322,7 +343,7 @@
   }
   function desenhar() {
     $('uRes').textContent = `${users.filter((u) => u.ativo).length} ativos · ${users.filter((u) => u.ativo && u.papel === 'operador').length} operadores`;
-    const fil = [['todos', 'Todos'], ['gestor', 'Gestores'], ['supervisor', 'Supervisores'], ['operador', 'Operadores'], ['tv', 'TV']];
+    const fil = [['todos', 'Todos'], ['gestor', 'Gestores'], ['supervisor', 'Supervisores'], ['operador', 'Operadores'], ['recebimento', 'Recebimento'], ['tv', 'TV']];
     $('uFil').innerHTML = fil.map(([k, n]) => { const c = k === 'todos' ? users.length : users.filter((u) => u.papel === k).length; return `<button type="button" data-f="${k}" aria-pressed="${filtro === k}">${n} <span>${c}</span></button>`; }).join('');
     for (const b of $('uFil').querySelectorAll('button')) b.onclick = () => { filtro = b.dataset.f; desenhar(); };
     const lista = users.filter((u) => filtro === 'todos' || u.papel === filtro).sort((a, b) => (b.ativo - a.ativo) || (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));

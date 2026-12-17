@@ -257,6 +257,30 @@ body.tvmode .main { padding: clamp(14px, 1.8vw, 36px); gap: 0; }
 .tvm.ok { border-color: rgba(46, 204, 150, .75); background: rgba(18, 165, 125, .16); }
 .tvm.bad { border-color: rgba(255, 208, 48, .55); }
 .tvm.off { opacity: .45; }
+.nt-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.nt-pan { display: flex; flex-direction: column; gap: 18px; }
+.nt-fil { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 12px; }
+.nt-fil .f { min-width: 140px; } .nt-fil .nt-busca { flex: 1 1 240px; }
+.nt-t td, .nr-t td { vertical-align: top; } .nt-t td.l, .nr-t td.l { text-align: left; }
+.nt-row { cursor: pointer; } .nt-row:hover td { background: #f6f9fd; } .nt-row:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+.nt-sub { font-size: .78rem; color: var(--muted); font-weight: 500; }
+.nt-pill { display: inline-block; font-size: .72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; line-height: 1.3; }
+.nt-pill.ok { background: #e3f5ea; color: #14532d; } .nt-pill.sem { background: #fff1d6; color: #7a4b00; } .nt-pill.antes { background: #eef1f6; color: #4a5170; }
+.nr-t tfoot td { font-weight: 800; border-top: 2px solid var(--navy); text-align: right; } .nr-t tfoot td:first-child { text-align: left; }
+.nd-h { margin: 6px 0 0; font-size: .82rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.nd-item { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.nd-top { display: flex; justify-content: space-between; gap: 12px; } .nd-q { text-align: right; }
+.nd-lig { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .82rem; } .nd-lk { color: var(--muted); font-weight: 600; }
+.nt-chip { display: inline-flex; align-items: center; gap: 6px; background: #eaf2fb; color: #062f61; border-radius: 999px; padding: 3px 4px 3px 10px; font-weight: 600; }
+.nt-chip button { border: 0; background: rgba(6,47,97,.12); color: #062f61; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-weight: 700; line-height: 1; }
+.nd-add { min-height: 34px; border-radius: 999px; border: 1.5px dashed #b8c4d8; background: #f8fafd; color: #0b4b8f; font: inherit; font-weight: 700; padding: 0 10px; }
+.nn-itens { display: flex; flex-direction: column; gap: 10px; }
+.nn-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.1fr) minmax(0, 2fr) minmax(0, .9fr) minmax(0, 1fr) 44px; gap: 8px; align-items: end; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: #fbfcfe; }
+.nn-row .nn-info { grid-column: 1 / -1; font-size: .78rem; color: var(--muted); min-height: 0; } .nn-row .nn-info:empty { display: none; }
+.nn-rm { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+.nn-vai { display: flex; flex-direction: column; gap: 6px; } .nn-vai-t { font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.nn-vai-l { display: flex; justify-content: space-between; gap: 10px; }
+@media (max-width: 760px) { .nn-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .nn-row .nn-rm { justify-self: end; } }
 .escolha { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
 .esc { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 18px; min-height: 150px; border: 1.5px solid var(--line); border-radius: 18px; background: var(--panel); color: var(--fg); font-family: var(--font); text-align: left; cursor: pointer; transition: transform .12s, box-shadow .12s, border-color .12s; }
 .esc:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(6,47,97,.1); }
@@ -636,7 +660,7 @@ body.opmode .main { padding: 0; gap: 0; }
 .cracha { --cc: #0b4b8f; --ct: #fff; position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 14px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); color: var(--fg); font-family: var(--font); text-align: center; cursor: pointer; overflow: hidden; box-shadow: 0 1px 2px rgba(6,47,97,.06), 0 6px 18px rgba(6,47,97,.06); transition: transform .12s, box-shadow .12s; min-width: 0; }
 button.cracha:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(6,47,97,.08), 0 12px 28px rgba(6,47,97,.12); }
 button.cracha:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-.cracha.cr-gestor { --cc: #062f61; } .cracha.cr-supervisor { --cc: #0b4b8f; } .cracha.cr-operador { --cc: #ffd030; --ct: #062f61; } .cracha.cr-tv { --cc: #5a6b80; }
+.cracha.cr-gestor { --cc: #062f61; } .cracha.cr-supervisor { --cc: #0b4b8f; } .cracha.cr-operador { --cc: #ffd030; --ct: #062f61; } .cracha.cr-tv { --cc: #5a6b80; } .cracha.cr-recebimento { --cc: #12a57d; }
 .cr-top { align-self: stretch; margin: 0 -14px; height: 54px; background: var(--cc); color: var(--ct); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
 .cr-furo { width: 34px; height: 7px; border-radius: 999px; background: rgba(255,255,255,.55); box-shadow: inset 0 1px 2px rgba(0,0,0,.2); }
 .cr-operador .cr-furo { background: rgba(6,47,97,.18); }
@@ -793,6 +817,7 @@ const MARKUP = `
       <a href="#painel" class="on" data-go="painel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Painel</a>
       <a href="#lancar" data-go="lancar" id="navLancar" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Dar baixa</a>
       <a href="#estoque" data-go="estoque"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>Estoque</a>
+      <a href="#notas" data-go="notas" id="navNotas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>Entrada de notas</a>
       <a href="#ordens" data-go="ordens"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5h.01M4 12h.01M4 19h.01" stroke-width="3" stroke-linecap="round"/></svg>Pedidos</a>
       <a href="#diario" data-go="diario"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plano por dia</a>
       <a href="#relatorio" data-go="relatorio"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Relatório do dia</a>
@@ -959,6 +984,97 @@ const MARKUP = `
       </section>
     </div>
 
+    <div class="relgrid notas" data-view="notas" hidden>
+      <div class="nt-top">
+        <div class="seg" role="tablist" aria-label="Entrada de notas" id="ntTabs"><button type="button" role="tab" data-nt="lista" class="on" aria-selected="true">Notas</button><button type="button" role="tab" data-nt="rel" aria-selected="false">Relatório</button></div>
+        <button class="btn" type="button" id="ntNova" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova nota</button>
+      </div>
+      <p class="msg" id="ntMsg" role="status"></p>
+      <div id="ntLista" class="nt-pan">
+        <section class="kpis" aria-label="Resumo das notas" id="ntKpis"></section>
+        <section class="card">
+          <div class="nt-fil">
+            <label class="f nt-busca">Buscar<input type="search" id="ntQ" placeholder="Nº da nota, material ou fornecedor"></label>
+            <label class="f">Período<select id="ntPer"></select></label>
+            <label class="f">Tipo<select id="ntTipo"><option value="">Todos</option><option value="chapa">Chapas</option><option value="pacote">Pacotes prontos</option></select></label>
+            <label class="f">Fornecedor<select id="ntForn"></select></label>
+            <label class="f">Situação<select id="ntSit"><option value="">Todas</option><option value="ok">No estoque</option><option value="sem">Sem nota / sem ligação</option><option value="antes">Antes do app</option></select></label>
+          </div>
+          <div class="tbox"><table class="nt-t"><thead><tr><th style="text-align:left">Chegou</th><th style="text-align:left">Nº da nota</th><th style="text-align:left">Fornecedor</th><th style="text-align:left">Tipo</th><th style="text-align:left">Material · descrição</th><th>Quantidade</th><th style="text-align:left">Situação</th></tr></thead><tbody id="ntRows"></tbody></table></div>
+          <p class="hint">Toque numa linha para ver os itens, completar o número da nota ou ligar a nota às entradas do estoque. <b>Ligar uma nota não muda o estoque</b>: só a nota nova lançada aqui soma no estoque, como a entrada de material.</p>
+        </section>
+        <section class="card" id="ntDpCard" hidden>
+          <div class="card-h"><h2>Nomes da nota ligados ao cadastro</h2><span class="hint">Quando a nota trouxer esse nome, o material já vem escolhido</span></div>
+          <div class="tbox"><table><thead><tr><th style="text-align:left">Como vem na nota</th><th style="text-align:left">Material do app</th><th>Tipo</th><th></th></tr></thead><tbody id="ntDp"></tbody></table></div>
+        </section>
+      </div>
+      <div id="ntRel" class="nt-pan" hidden>
+        <section class="card">
+          <div class="nt-fil">
+            <label class="f">De<input type="date" id="nrDe"></label>
+            <label class="f">Até<input type="date" id="nrAte"></label>
+            <div class="seg" role="tablist" aria-label="Agrupar por" id="nrAgr"><button type="button" role="tab" data-g="mat" class="on" aria-selected="true">Por material</button><button type="button" role="tab" data-g="nota" aria-selected="false">Por nota</button><button type="button" role="tab" data-g="forn" aria-selected="false">Por fornecedor</button></div>
+            <button class="btn" type="button" id="nrPdf">Baixar PDF</button>
+          </div>
+          <p class="msg" id="nrMsg" role="status"></p>
+          <div id="nrBody"></div>
+        </section>
+      </div>
+      <dialog class="sheet wide" id="dNotaN" aria-labelledby="dNotaNT">
+        <form id="fNotaN" novalidate>
+          <div class="sheet-h"><div><h2 id="dNotaNT">Nova nota</h2><p class="hint" id="dNotaNS">Cada item entra no estoque do material na hora de lançar.</p></div><button type="button" class="xbtn" data-x="dNotaN" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+          <fieldset><legend>Dados da nota</legend>
+            <div class="sgrid nt-cab">
+              <label class="f">Nº da nota fiscal *<input id="nnNf" inputmode="numeric" maxlength="30" autocomplete="off"></label>
+              <label class="f">Data que o material chegou *<input type="date" id="nnData"></label>
+              <label class="f">Fornecedor<input id="nnForn" list="nnFornL" maxlength="60" autocomplete="off" placeholder="Ex.: Eucatex"><datalist id="nnFornL"></datalist></label>
+              <label class="f span2">Observação (opcional)<input id="nnObs" maxlength="140" placeholder="Ex.: placa do caminhão, avaria na entrega"></label>
+            </div>
+          </fieldset>
+          <fieldset><legend>Itens da nota <span class="hint" style="font-weight:500;text-transform:none;letter-spacing:0">· um por linha, como vem na nota</span></legend>
+            <div id="nnItens" class="nn-itens"></div>
+            <button type="button" class="btn-sec" id="nnAdd" style="align-self:flex-start">+ Adicionar item</button>
+          </fieldset>
+          <div class="sum nn-sum" id="nnSum"></div>
+          <p class="msg" id="nnMsg" role="status"></p>
+          <div class="sheet-f"><button type="button" class="btn-sec" data-x="dNotaN">Cancelar</button><button class="btn" type="submit" id="nnBtn">Lançar nota</button></div>
+        </form>
+      </dialog>
+
+      <dialog class="sheet" id="dNotaM" aria-labelledby="dNotaMT">
+        <form id="fNotaM" novalidate>
+          <div class="sheet-h"><div><h2 id="dNotaMT">Cadastrar material novo</h2><p class="hint" id="dNotaMS"></p></div><button type="button" class="xbtn" data-x="dNotaM" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+          <div class="sgrid">
+            <label class="f span2">Nome do material *<input id="nmNome" maxlength="60" placeholder="Ex.: Ultra 15MM"></label>
+            <label class="f">Fabricante *<input id="nmFab" maxlength="60"></label>
+            <label class="f">Medida da chapa<input id="nmMed" maxlength="40" placeholder="Ex.: 2750x2200"></label>
+            <label class="f">Chapas por lote *<input id="nmCpl" type="number" min="1" step="1" inputmode="numeric"></label>
+          </div>
+          <p class="hint">O gestor completa depois as peças por chapa e a meta de corte, em Estoque › Cadastro de materiais.</p>
+          <p class="msg" id="nmMsg" role="status"></p>
+          <div class="sheet-f"><button type="button" class="btn-sec" data-x="dNotaM">Cancelar</button><button class="btn" type="submit">Cadastrar e usar na nota</button></div>
+        </form>
+      </dialog>
+
+      <dialog class="sheet wide" id="dNota" aria-labelledby="dNotaT">
+        <form id="fNota" novalidate>
+          <div class="sheet-h"><div><h2 id="dNotaT">Nota</h2><p class="hint" id="dNotaS"></p></div><button type="button" class="xbtn" data-x="dNota" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+          <fieldset id="ndCabF"><legend id="ndCabL">Dados da nota</legend>
+            <div class="sgrid nt-cab">
+              <label class="f">Nº da nota fiscal<input id="ndNf" inputmode="numeric" maxlength="30" autocomplete="off"></label>
+              <label class="f">Data que chegou<input type="date" id="ndData" disabled></label>
+              <label class="f">Fornecedor<input id="ndForn" list="nnFornL" maxlength="60" autocomplete="off"></label>
+              <label class="f span2">Observação<input id="ndObs" maxlength="140"></label>
+            </div>
+          </fieldset>
+          <div id="ndItens"></div>
+          <p class="msg" id="ndMsg" role="status"></p>
+          <div class="sheet-f"><button type="button" class="btn-ghost danger" id="ndDel" hidden>Excluir nota</button><span style="flex:1"></span><button type="button" class="btn-sec" data-x="dNota">Fechar</button><button class="btn" type="submit" id="ndBtn">Salvar</button></div>
+        </form>
+      </dialog>
+
+    </div>
+
     <div class="relgrid" data-view="estoque" hidden>
       <section class="kpis" aria-label="Estoque">
         <div class="kpi k1"><span class="k">Chapas em estoque</span><span class="v" id="qCh">—</span><div class="foot"><span id="qChS">—</span></div></div>
@@ -974,10 +1090,10 @@ const MARKUP = `
         <p class="hint">Toque em um material para ver as entradas, as saídas e o estoque.</p>
       </section>
 
-      <dialog class="sheet" id="dMat" aria-labelledby="dMatT">
+      <dialog class="sheet" id="dMat" aria-labelledby="dMatT" data-nota-aviso>
         <form id="fMat" novalidate>
           <div class="sheet-h">
-            <div><h2 id="dMatT">Entrada de material</h2><p class="hint">Escolha o material cadastrado e informe a quantidade recebida.</p></div>
+            <div><h2 id="dMatT">Entrada de material</h2><p class="hint">Escolha o material cadastrado e informe a quantidade recebida.</p><p class="hint" style="color:#7a4b00;font-weight:600;margin-top:4px">Material que chegou com nota fiscal: lance em <b>Entrada de notas</b>, para não entrar duas vezes.</p></div>
             <button type="button" class="xbtn" id="dMatX" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           </div>
           <fieldset>
@@ -1671,6 +1787,7 @@ const MARKUP = `
     drawPedCards();
     drawLan();
     drawTv();
+    drawNotas();
     for (const t of document.querySelectorAll('.tbox table')) {
       const heads = [...t.querySelectorAll('thead th')].map((th) => th.textContent.trim());
       for (const tr of t.querySelectorAll('tbody tr')) [...tr.children].forEach((td, i) => { if (!td.classList.contains('empty')) td.dataset.label = heads[i] || ''; });
@@ -2645,6 +2762,369 @@ const MARKUP = `
     }
     const ok = await save((st) => { st.entradas.push(item); }, m, `Entrada registrada: ${nf0.format(chapas)} chapas de ${item.material} (${fab}) em ${dd(data)}.`);
     if (ok) { closeMat(); const qm = $('qMatMsg'); qm.className = 'msg ok'; qm.textContent = `Entrada registrada: ${nf0.format(chapas)} chapas de ${item.material} (${fab}).`; } else $('mBtn').disabled = false;
+  });
+
+  // ===== Entrada de notas
+  // Notas ficam em st.notas (registro fiscal). O estoque continua vindo das entradas e das contagens:
+  // só a nota NOVA lançada aqui cria entradas (chapas em st.entradas, pacotes prontos em st.estoque).
+  // Notas antigas são só registro, ligadas (itens[].ent) às entradas que já existem.
+  const ntPapel = () => (window.__IMB && window.__IMB.papel) || '';
+  const ntPode = () => S.canWrite || ntPapel() === 'recebimento';
+  const ntGestao = () => S.canWrite;
+  S.notas = Array.isArray(STATE.notas) ? STATE.notas.filter((n) => n && n.id && /^\d{4}-\d{2}-\d{2}$/.test(n.data)).map((n) => ({ id: String(n.id), nf: String(n.nf || '').slice(0, 30), data: n.data, fornecedor: String(n.fornecedor || '').slice(0, 60), obs: String(n.obs || '').slice(0, 140), origem: n.origem === 'planilha' ? 'planilha' : 'app', conf: String(n.conf || ''), em: String(n.em || ''), por: String(n.por || ''),
+    itens: (Array.isArray(n.itens) ? n.itens : []).filter((i) => i && Number(i.qtd) > 0).map((i) => ({ desc: String(i.desc || '').slice(0, 120), tipo: i.tipo === 'pacote' ? 'pacote' : 'chapa', mat: String(i.mat || CURK), matNome: String(i.matNome || ''), qtd: Number(i.qtd), un: i.un === 'peca' ? 'peca' : 'chapa', ent: Array.isArray(i.ent) ? i.ent.map(String) : [] })) })) : [];
+  S.notasDP = Array.isArray(STATE.notas_depara) ? STATE.notas_depara.filter((d) => d && d.desc && d.mat).map((d) => ({ id: String(d.id || d.desc), desc: String(d.desc), tipo: d.tipo === 'pacote' ? 'pacote' : 'chapa', mat: String(d.mat), cad: String(d.cad || '') })) : [];
+  const ntNorm = (t) => normM(t).replace(/\s*[x×]\s*/g, 'x').replace(/[–—-]+/g, '-');
+  const ntInicioApp = () => S.entradas.reduce((a, e) => (!a || e.data < a ? e.data : a), '') || todayISO();
+  const ntCadKey = (c) => matKey({ material: c.nome, fabricante: c.fabricante });
+  const ntMatNome = (k) => { if (k === CURK) return curMat(); const g = matGroups(model()).find((x) => x.k === k); if (g) return g.nome; const c = S.materiais.find((m) => ntCadKey(m) === k); return c ? c.nome : k; };
+  const ntP = (k) => pppKey(k) || 300;
+  const ntCpl = (k) => { const g = S.materiais.find((m) => ntCadKey(m) === k); if (k === CURK) return baseCfg().chapas_por_lote; return g && g.chapas_por_lote > 0 ? g.chapas_por_lote : 0; };
+  const ntQtdTxt = (tipo, k, qtd) => { if (tipo === 'pacote') { const P = ntP(k); return [`${nf1.format(qtd / P)} pacotes`, `${nf0.format(qtd)} peças`]; } const cpl = ntCpl(k); return [`${nf0.format(qtd)} chapas`, cpl ? `${nf1.format(qtd / cpl)} lotes` : '']; };
+  // entradas que já estão ligadas a alguma nota
+  const ntLigadas = () => { const s = new Set(); for (const n of S.notas) for (const i of n.itens) for (const id of i.ent) s.add(id); return s; };
+  const ntEntExiste = (id) => S.entradas.some((e) => e.id === id) || S.estoque.some((m) => m.id === id && m.tipo === 'entrada');
+  function ntSit(n) {
+    const it = n.itens; if (!it.length) return { k: 'sem', t: 'Sem itens' };
+    const lig = it.filter((i) => i.ent.some(ntEntExiste)).length;
+    if (lig === it.length) return n.conf === 'total' ? { k: 'ok', t: 'Conferida pelo total' } : { k: 'ok', t: '✓ No estoque' };
+    if (n.conf === 'contagem') return { k: 'antes', t: 'Coberta pela contagem física' };
+    if (lig > 0) return { k: 'sem', t: `${lig} de ${it.length} itens ligados` };
+    if (n.origem === 'planilha' && n.data < ntInicioApp()) return { k: 'antes', t: 'Antes do app' };
+    return { k: 'sem', t: 'Sem entrada ligada' };
+  }
+  // linhas da lista: notas + entradas lançadas sem nota (agrupadas por dia e material)
+  function ntLinhas() {
+    const lig = ntLigadas(), rows = [];
+    for (const n of S.notas) {
+      const tipos = [...new Set(n.itens.map((i) => i.tipo))], mats = [...new Set(n.itens.map((i) => i.matNome || ntMatNome(i.mat)))];
+      const ch = n.itens.filter((i) => i.tipo === 'chapa').reduce((a, i) => a + i.qtd, 0), pc = n.itens.filter((i) => i.tipo === 'pacote');
+      rows.push({ kind: 'nota', n, data: n.data, nf: n.nf, forn: n.fornecedor, tipos, mats, desc: n.itens.length === 1 ? n.itens[0].desc : `${n.itens.length} itens`, ch, pac: pc.reduce((a, i) => a + i.qtd / ntP(i.mat), 0), pcs: pc.reduce((a, i) => a + i.qtd, 0), sit: ntSit(n) });
+    }
+    const grp = new Map();
+    for (const e of S.entradas) if (!lig.has(e.id)) { const k = matKey(e), g = `c|${e.data}|${k}|${e.nf}`; if (!grp.has(g)) grp.set(g, { kind: 'sem', tipo: 'chapa', data: e.data, k, forn: e.fornecedor || e.fabricante, nf: e.nf || '', ents: [] }); grp.get(g).ents.push(e); }
+    for (const m of S.estoque) if (m.tipo === 'entrada' && !lig.has(m.id)) { const k = m.mat || CURK, g = `p|${m.data}|${k}`; if (!grp.has(g)) grp.set(g, { kind: 'sem', tipo: 'pacote', data: m.data, k, forn: '', ents: [] }); grp.get(g).ents.push(m); }
+    for (const g of grp.values()) {
+      const q = g.ents.reduce((a, e) => a + (g.tipo === 'chapa' ? e.chapas : e.pecas), 0);
+      rows.push({ kind: 'sem', g, data: g.data, nf: g.nf || '', forn: g.forn, tipos: [g.tipo], mats: [ntMatNome(g.k)], desc: g.ents.length > 1 ? `${g.ents.length} entradas no dia` : (g.ents[0].obs || (g.tipo === 'chapa' ? g.ents[0].medida : '') || ''), ch: g.tipo === 'chapa' ? q : 0, pac: g.tipo === 'pacote' ? q / ntP(g.k) : 0, pcs: g.tipo === 'pacote' ? q : 0, sit: { k: 'sem', t: g.nf ? 'Nota não cadastrada' : 'Sem nota' } });
+    }
+    return rows.sort((a, b) => b.data.localeCompare(a.data) || (a.nf || '').localeCompare(b.nf || ''));
+  }
+  const ntMes = (d) => d.slice(0, 7);
+  const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const ntMesTxt = (m) => `${MESES[Number(m.slice(5, 7)) - 1]} de ${m.slice(0, 4)}`;
+  let ntAba = 'lista', nrAgr = 'mat';
+  function drawNotas() {
+    if (curView !== 'notas') return;
+    $('ntNova').hidden = !ntPode();
+    const all = ntLinhas();
+    // filtros
+    const per = $('ntPer'), mesesL = [...new Set(all.map((r) => ntMes(r.data)))].sort().reverse();
+    if (per.dataset.k !== mesesL.join()) { const v = per.value || mesesL[0] || ''; per.replaceChildren(new Option('Tudo', '*'), ...mesesL.map((m) => new Option(ntMesTxt(m).replace(/^./, (c) => c.toUpperCase()), m))); per.value = mesesL.includes(v) || v === '*' ? v : (mesesL[0] || '*'); per.dataset.k = mesesL.join(); }
+    const fs = $('ntForn'), fl = [...new Set(all.map((r) => r.forn).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    if (fs.dataset.k !== fl.join()) { const v = fs.value; fs.replaceChildren(new Option('Todos', ''), ...fl.map((f) => new Option(f, f))); fs.value = fl.includes(v) ? v : ''; fs.dataset.k = fl.join(); }
+    $('nnFornL').replaceChildren(...fl.map((f) => new Option(f)));
+    const P = per.value, q = normM($('ntQ').value), tp = $('ntTipo').value, fo = $('ntForn').value, si = $('ntSit').value;
+    const noPer = all.filter((r) => P === '*' || ntMes(r.data) === P);
+    const rows = noPer.filter((r) => (!tp || r.tipos.includes(tp)) && (!fo || r.forn === fo) && (!si || r.sit.k === si) && (!q || normM([r.nf, r.forn, r.desc, ...r.mats].join(' ')).includes(q)));
+    // KPIs do período
+    const notasP = noPer.filter((r) => r.kind === 'nota'), semP = noPer.filter((r) => r.sit.k === 'sem');
+    const chP = notasP.reduce((a, r) => a + r.ch, 0), pacP = notasP.reduce((a, r) => a + r.pac, 0);
+    const kp = (cls, k, v, foot) => { const d = mkE('div', 'kpi ' + cls); d.append(mkE('span', 'k', k), mkE('span', 'v', v)); const f = mkE('div', 'foot'); f.append(mkE('span', '', foot)); d.append(f); return d; };
+    const perTxt = P === '*' ? 'em todo o período' : `em ${ntMesTxt(P)}`;
+    $('ntKpis').replaceChildren(kp('k2', 'Notas', nf0.format(notasP.length), `${notasP.reduce((a, r) => a + r.n.itens.length, 0)} itens ${perTxt}`), kp('k1', 'Chapas nas notas', nf0.format(chP), perTxt), kp('k3', 'Pacotes prontos nas notas', nf1.format(pacP), perTxt), kp('k4', 'Sem nota ou sem ligação', nf0.format(semP.length), 'para conferir e completar'));
+    // tabela
+    const tb = $('ntRows'); tb.replaceChildren();
+    if (!rows.length) { const tr = mkE('tr'), td = mkE('td', 'empty', all.length ? 'Nenhuma nota com esses filtros.' : 'Nenhuma nota lançada ainda.'); td.colSpan = 7; tr.append(td); tb.append(tr); }
+    for (const r of rows) {
+      const tr = mkE('tr', 'nt-row'); tr.tabIndex = 0; tr.setAttribute('role', 'button');
+      tr.setAttribute('aria-label', `${r.nf ? 'Nota ' + r.nf : 'Sem número'} de ${dd(r.data)}, ${r.mats.join(', ')}`);
+      const c2 = mkE('td'); if (r.nf) c2.append(mkE('b', '', r.nf)); else c2.append(mkE('span', 'nt-pill sem', 'Sem nº'));
+      const c5 = mkE('td', 'l'); c5.append(mkE('b', '', r.mats.join(' · '))); if (r.desc) c5.append(mkE('div', 'nt-sub', r.desc));
+      const c6 = mkE('td'); const qs = []; if (r.ch) qs.push(`${nf0.format(r.ch)} chapas`); if (r.pcs) qs.push(`${nf1.format(r.pac)} pacotes`);
+      c6.append(mkE('b', '', qs.join(' + ') || '—')); if (r.pcs) c6.append(mkE('div', 'nt-sub', `${nf0.format(r.pcs)} peças`)); else if (r.ch && r.mats.length === 1) { const k = r.kind === 'sem' ? r.g.k : r.n.itens[0].mat, cpl = ntCpl(k); if (cpl) c6.append(mkE('div', 'nt-sub', `${nf1.format(r.ch / cpl)} lotes`)); }
+      const c7 = mkE('td'); c7.append(mkE('span', 'nt-pill ' + r.sit.k, r.sit.t));
+      c2.className = 'l'; c7.className = 'l';
+      tr.append(mkE('td', 'l', dd(r.data)), c2, mkE('td', 'l', r.forn || '—'), mkE('td', 'l', r.tipos.map((t) => (t === 'chapa' ? 'Chapa' : 'Pacote pronto')).join(' + ')), c5, c6, c7);
+      const abre = () => (r.kind === 'nota' ? openNota(r.n.id) : openNotaSem(r.g));
+      tr.addEventListener('click', abre); tr.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abre(); } });
+      tb.append(tr);
+    }
+    // nomes da nota → material
+    $('ntDpCard').hidden = !S.notasDP.length;
+    const dp = $('ntDp'); dp.replaceChildren();
+    for (const d of S.notasDP) {
+      const tr = mkE('tr'), b = mkE('td');
+      if (ntGestao()) { const x = mkE('button', 'btn-ghost', 'Tirar'); x.type = 'button'; x.setAttribute('aria-label', `Tirar a ligação de ${d.desc}`); x.onclick = () => save((st) => { st.notas_depara = (st.notas_depara || []).filter((z) => (z.id || z.desc) !== d.id); }, $('ntMsg'), 'Ligação retirada.'); b.append(x); }
+      tr.append(mkE('td', 'l', d.desc), mkE('td', 'l', ntMatNome(d.mat)), mkE('td', '', d.tipo === 'chapa' ? 'Chapa' : 'Pacote pronto'), b); dp.append(tr);
+    }
+    if (ntAba === 'rel') drawNotasRel();
+  }
+  for (const id of ['ntQ', 'ntPer', 'ntTipo', 'ntForn', 'ntSit']) $(id).addEventListener(id === 'ntQ' ? 'input' : 'change', () => drawNotas());
+  for (const b of $('ntTabs').querySelectorAll('button')) b.addEventListener('click', () => { ntAba = b.dataset.nt; for (const x of $('ntTabs').querySelectorAll('button')) { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', String(x === b)); } $('ntLista').hidden = ntAba !== 'lista'; $('ntRel').hidden = ntAba !== 'rel'; drawNotas(); });
+  const ntOpen = (id) => { const d = $(id); if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); };
+  const ntClose = (id) => { const d = $(id); if (d.open) { if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); } };
+  for (const b of document.querySelectorAll('[data-x]')) b.addEventListener('click', () => ntClose(b.dataset.x));
+  for (const id of ['dNotaN', 'dNotaM', 'dNota']) $(id).addEventListener('click', (ev) => { if (ev.target === $(id)) ntClose(id); });
+  const ntId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+  // --- Nova nota
+  let nnRows = [], nnMatsNovos = [], nnMatRow = null;
+  const nnCads = () => [...S.materiais, ...nnMatsNovos].sort((a, b) => cadLabel(a).localeCompare(cadLabel(b), 'pt-BR'));
+  function nnDP(desc) { const n = ntNorm(desc); return n ? S.notasDP.find((d) => ntNorm(d.desc) === n) || null : null; }
+  function nnRow(pre) {
+    const r = Object.assign({ id: ntId(), tipo: 'chapa', cad: '', desc: '', qtd: '', un: 'chapa', auto: false }, pre || {});
+    const el = mkE('div', 'nn-row');
+    const lab = (t, inp) => { const l = mkE('label', 'f'); l.append(document.createTextNode(t), inp); return l; };
+    const tipo = mkE('select'); tipo.append(new Option('Chapa', 'chapa'), new Option('Pacote pronto', 'pacote'));
+    const desc = mkE('input'); desc.maxLength = 120; desc.placeholder = 'Como está escrito na nota';
+    const mat = mkE('select'); const fillMat = () => { const v = r.cad; mat.replaceChildren(new Option('Escolha o material…', ''), ...nnCads().map((c) => new Option(cadLabel(c), c.id)), new Option('+ Cadastrar material novo…', '__novo')); mat.value = v && [...mat.options].some((o) => o.value === v) ? v : ''; };
+    const qtd = mkE('input'); qtd.inputMode = 'decimal'; qtd.placeholder = '0';
+    const un = mkE('select'); const fillUn = () => { const v = un.value; un.replaceChildren(...(r.tipo === 'chapa' ? [new Option('Chapas', 'chapa'), new Option('Lotes', 'lote')] : [new Option('Pacotes', 'pacote'), new Option('Peças', 'peca')])); un.value = [...un.options].some((o) => o.value === v) ? v : un.options[0].value; r.un = un.value; };
+    const rm = mkE('button', 'nn-rm'); rm.type = 'button'; rm.setAttribute('aria-label', 'Remover item'); rm.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>';
+    const info = mkE('div', 'nn-info');
+    el.append(lab('Descrição na nota', desc), lab('Tipo', tipo), lab('Material do app', mat), lab('Quantidade', qtd), lab('Unidade', un), rm, info);
+    r.el = el; r.fill = () => { fillMat(); fillUn(); tipo.value = r.tipo; desc.value = r.desc; qtd.value = r.qtd; };
+    r.info = info;
+    tipo.onchange = () => { r.tipo = tipo.value; r.auto = false; fillUn(); nnSum(); };
+    desc.oninput = () => { r.desc = desc.value; const d = nnDP(desc.value); if (d && (!r.cad || r.auto)) { const c = S.materiais.find((m) => m.id === d.cad) || S.materiais.find((m) => ntCadKey(m) === d.mat); if (c) { r.cad = c.id; r.tipo = d.tipo; r.auto = true; tipo.value = r.tipo; fillMat(); fillUn(); } } nnSum(); };
+    mat.onchange = () => { if (mat.value === '__novo') { nnMatRow = r; mat.value = r.cad || ''; openNotaMat(desc.value); return; } r.cad = mat.value; r.auto = false; nnSum(); };
+    qtd.oninput = () => { r.qtd = qtd.value; nnSum(); };
+    un.onchange = () => { r.un = un.value; nnSum(); };
+    rm.onclick = () => { nnRows = nnRows.filter((x) => x !== r); el.remove(); if (!nnRows.length) nnAddRow(); nnSum(); };
+    r.fill(); return r;
+  }
+  function nnAddRow(pre) { const r = nnRow(pre); nnRows.push(r); $('nnItens').append(r.el); nnSum(); return r; }
+  // item → quantidade em chapas ou peças e o material
+  function nnItem(r) {
+    const c = nnCads().find((m) => m.id === r.cad); if (!c) return { c: null };
+    const k = ntCadKey(c), q = Number(String(r.qtd).replace(',', '.')) || 0;
+    if (r.tipo === 'chapa') { const cpl = c.chapas_por_lote || ntCpl(k); const chapas = Math.round(r.un === 'lote' ? q * cpl : q); return { c, k, q: chapas, cpl, ok: chapas > 0 && (r.un !== 'lote' || cpl > 0) }; }
+    const P = ntP(k), pecas = Math.round(r.un === 'pacote' ? q * P : q); return { c, k, q: pecas, P, ok: pecas > 0 };
+  }
+  function nnSum() {
+    const el = $('nnSum'); el.replaceChildren(); let falta = 0, tot = { ch: 0, pc: 0 };
+    const lst = mkE('div', 'nn-vai'); lst.append(mkE('div', 'nn-vai-t', 'Vai entrar no estoque'));
+    for (const r of nnRows) {
+      const it = nnItem(r); r.info.textContent = '';
+      if (!it.c) { if (r.desc || r.qtd) falta++; r.info.textContent = r.desc && !r.cad ? 'Escolha o material do app (ou cadastre um novo).' : ''; continue; }
+      if (r.tipo === 'chapa' && it.cpl) r.info.textContent = `${it.c.nome} · ${it.cpl} chapas por lote${it.q ? ` · = ${nf0.format(it.q)} chapas (${nf1.format(it.q / it.cpl)} lotes)` : ''}${r.auto ? ' · escolhido pelo nome da nota' : ''}`;
+      else if (r.tipo === 'pacote') r.info.textContent = `${it.c.nome} · pacote de ${nf0.format(it.P)} peças${it.q ? ` · = ${nf0.format(it.q)} peças` : ''} · entra direto no acabado${r.auto ? ' · escolhido pelo nome da nota' : ''}`;
+      if (!it.ok) { falta++; continue; }
+      const ln = mkE('div', 'nn-vai-l'); ln.append(mkE('span', '', `${it.c.nome} · ${r.tipo === 'chapa' ? 'chapas para cortar' : 'pacotes prontos'}`), mkE('b', '', r.tipo === 'chapa' ? `+${nf0.format(it.q)} chapas` : `+${nf1.format(it.q / it.P)} pacotes`)); lst.append(ln);
+      if (r.tipo === 'chapa') tot.ch += it.q; else tot.pc += it.q;
+    }
+    el.append(lst);
+    if (falta) el.append(mkE('div', 'warn', `${falta} ${falta === 1 ? 'item incompleto' : 'itens incompletos'}: falta o material ou a quantidade.`));
+    $('nnBtn').disabled = falta > 0 || !(tot.ch + tot.pc > 0);
+  }
+  function openNotaNova(pre) {
+    if (!ntPode()) return;
+    nnRows = []; nnMatsNovos = []; $('nnItens').replaceChildren();
+    $('nnNf').value = (pre && pre.nf) || ''; $('nnData').value = (pre && pre.data) || todayISO(); $('nnForn').value = (pre && pre.forn) || ''; $('nnObs').value = '';
+    $('nnMsg').className = 'msg'; $('nnMsg').textContent = ''; $('nnBtn').disabled = true;
+    nnAddRow(); ntOpen('dNotaN'); setTimeout(() => $('nnNf').focus(), 40);
+  }
+  $('ntNova').addEventListener('click', () => openNotaNova());
+  $('nnAdd').addEventListener('click', () => { const r = nnAddRow(); r.el.querySelector('input').focus(); });
+  function openNotaMat(desc) {
+    $('dNotaMS').textContent = desc ? `Veio na nota como "${desc}".` : 'Ainda não existe no cadastro.';
+    for (const id of ['nmNome', 'nmMed', 'nmCpl']) $(id).value = ''; $('nmFab').value = $('nnForn').value; $('nmMsg').textContent = '';
+    const m = /(\d{3,4})\s*[x×]\s*(\d{3,4})/i.exec(desc || ''); if (m) $('nmMed').value = `${m[1]}x${m[2]}`;
+    ntOpen('dNotaM'); setTimeout(() => $('nmNome').focus(), 40);
+  }
+  $('fNotaM').addEventListener('submit', (ev) => {
+    ev.preventDefault(); const m = $('nmMsg'); m.className = 'msg err';
+    const nome = $('nmNome').value.trim().slice(0, 60), fab = $('nmFab').value.trim().slice(0, 60), cpl = Math.round(numIn('nmCpl'));
+    if (!nome) { m.textContent = 'Informe o nome do material.'; $('nmNome').focus(); return; }
+    if (!fab) { m.textContent = 'Informe o fabricante.'; $('nmFab').focus(); return; }
+    if (!(cpl > 0)) { m.textContent = 'Informe quantas chapas vêm num lote.'; $('nmCpl').focus(); return; }
+    const k = matKey({ material: nome, fabricante: fab });
+    const ja = nnCads().find((c) => ntCadKey(c) === k);
+    const c = ja || { id: 'mat' + ntId(), nome, fabricante: fab, medida: $('nmMed').value.trim().slice(0, 40), chapas_por_lote: cpl, lotes_entrega: 0, obs: 'Cadastrado na entrada de notas', em: new Date().toISOString(), pecas: [] };
+    if (!ja) nnMatsNovos.push(c);
+    ntClose('dNotaM');
+    for (const r of nnRows) r.fill();
+    if (nnMatRow) { nnMatRow.cad = c.id; nnMatRow.fill(); nnMatRow = null; }
+    nnSum();
+  });
+  $('fNotaN').addEventListener('submit', async (ev) => {
+    ev.preventDefault(); const m = $('nnMsg'); m.className = 'msg err';
+    const nf = $('nnNf').value.trim().replace(/\s+/g, ''), data = $('nnData').value, forn = $('nnForn').value.trim().slice(0, 60), obs = $('nnObs').value.trim().slice(0, 140);
+    if (!nf) { m.textContent = 'Informe o número da nota fiscal.'; $('nnNf').focus(); return; }
+    if (!data) { m.textContent = 'Informe a data que o material chegou.'; return; }
+    if (data > todayISO()) { m.textContent = 'A data está no futuro. Confira o dia.'; return; }
+    const dup = S.notas.find((n) => n.nf === nf && normM(n.fornecedor) === normM(forn));
+    if (dup && !confirm(`A nota ${nf}${forn ? ' de ' + forn : ''} já foi lançada em ${dd(dup.data)}. Lançar de novo mesmo assim? (Use só se for uma segunda entrega da mesma nota.)`)) return;
+    const itens = [], ents = [], ests = [], dps = [], em = new Date().toISOString(), notaId = 'nt' + ntId();
+    for (const r of nnRows) {
+      const it = nnItem(r); if (!it.c) { if (r.desc || r.qtd) { m.textContent = 'Falta escolher o material de um item.'; return; } continue; }
+      if (!it.ok) { m.textContent = 'Falta a quantidade de um item.'; return; }
+      const eid = ntId(), cur = isCurMat({ material: it.c.nome, fabricante: it.c.fabricante });
+      if (r.tipo === 'chapa') ents.push({ id: eid, data, chapas: it.q, nf, obs: [r.desc, obs].filter(Boolean).join(' · ').slice(0, 140), em, material: cur ? curMat() : it.c.nome, fabricante: it.c.fabricante, medida: it.c.medida || '', chapas_por_lote: it.cpl || 0, fornecedor: forn, nota: notaId });
+      else ests.push(Object.assign({ id: eid, data, tipo: 'entrada', pecas: it.q, obs: `NF ${nf}${r.desc ? ' · ' + r.desc : ''}`.slice(0, 120), em, nf, fornecedor: forn, nota: notaId }, it.k !== CURK ? { mat: it.k } : {}));
+      itens.push({ desc: r.desc.trim(), tipo: r.tipo, mat: it.k, matNome: it.c.nome, qtd: it.q, un: r.tipo === 'chapa' ? 'chapa' : 'peca', ent: [eid] });
+      if (r.desc.trim() && !S.notasDP.some((d) => ntNorm(d.desc) === ntNorm(r.desc))) dps.push({ id: 'dp' + ntId(), desc: r.desc.trim(), tipo: r.tipo, mat: it.k, cad: it.c.id, em });
+    }
+    if (!itens.length) { m.textContent = 'Adicione pelo menos um item.'; return; }
+    const nota = { id: notaId, nf, data, fornecedor: forn, obs, origem: 'app', itens, em };
+    const novos = nnMatsNovos.filter((c) => itens.some((i) => i.matNome === c.nome));
+    $('nnBtn').disabled = true;
+    const ok = await save((st) => {
+      st.notas = [...(st.notas || []), nota]; st.entradas = [...(st.entradas || []), ...ents]; st.estoque = [...(st.estoque || []), ...ests];
+      st.materiais = [...(st.materiais || []), ...novos]; st.notas_depara = [...(st.notas_depara || []), ...dps];
+    }, m, `Nota ${nf} lançada.`);
+    if (ok) { ntClose('dNotaN'); const qm = $('ntMsg'); qm.className = 'msg ok'; qm.textContent = `Nota ${nf} lançada: ${itens.length} ${itens.length === 1 ? 'item entrou' : 'itens entraram'} no estoque.`; } else $('nnBtn').disabled = false;
+  });
+
+  // --- Detalhe da nota (completar número, ligar às entradas)
+  let ndAtual = null, ndLig = null, ndSem = null;
+  const ntEntTxt = (id) => { const e = S.entradas.find((x) => x.id === id); if (e) return `${dd(e.data)} · ${nf0.format(e.chapas)} chapas de ${ntMatNome(matKey(e))}`; const p = S.estoque.find((x) => x.id === id); if (p) return `${dd(p.data)} · ${nf1.format(p.pecas / ntP(p.mat || CURK))} pacotes prontos`; return 'entrada que não existe mais'; };
+  function ntCandidatas(item) {
+    const lig = ntLigadas();
+    const l = item.tipo === 'chapa' ? S.entradas.filter((e) => matKey(e) === item.mat).map((e) => ({ id: e.id, data: e.data, q: e.chapas, txt: `${dd(e.data)} · ${nf0.format(e.chapas)} chapas` }))
+      : S.estoque.filter((p) => p.tipo === 'entrada' && (p.mat || CURK) === item.mat).map((p) => ({ id: p.id, data: p.data, q: p.pecas, txt: `${dd(p.data)} · ${nf1.format(p.pecas / ntP(item.mat))} pacotes` }));
+    return l.filter((c) => !lig.has(c.id) || item.ent.includes(c.id)).sort((a, b) => b.data.localeCompare(a.data));
+  }
+  function openNota(id) {
+    const n = S.notas.find((x) => x.id === id); if (!n) return;
+    ndAtual = n; ndLig = n.itens.map((i) => [...i.ent]);
+    const sit = ntSit(n), pode = ntPode(), gest = ntGestao();
+    $('dNotaT').textContent = n.nf ? `Nota ${n.nf}` : 'Nota sem número';
+    $('dNotaS').textContent = `${dFull(n.data)} · ${n.fornecedor || 'fornecedor não informado'} · ${sit.t}${n.origem === 'planilha' ? ' · veio da planilha do recebimento' : ''}`;
+    $('ndCabL').textContent = 'Dados da nota'; $('ndNf').value = n.nf; $('ndData').value = n.data; $('ndForn').value = n.fornecedor; $('ndObs').value = n.obs;
+    for (const x of ['ndNf', 'ndForn', 'ndObs']) $(x).disabled = !pode;
+    const box = $('ndItens'); box.replaceChildren();
+    const h = mkE('h3', 'nd-h', 'Itens'); box.append(h);
+    n.itens.forEach((it, ix) => {
+      const c = mkE('div', 'nd-item'), top = mkE('div', 'nd-top'), [q1, q2] = ntQtdTxt(it.tipo, it.mat, it.qtd);
+      const l = mkE('div'); l.append(mkE('b', '', it.matNome || ntMatNome(it.mat)), mkE('div', 'nt-sub', [it.tipo === 'chapa' ? 'Chapa' : 'Pacote pronto', it.desc].filter(Boolean).join(' · ')));
+      const r = mkE('div', 'nd-q'); r.append(mkE('b', '', q1), mkE('div', 'nt-sub', q2)); top.append(l, r); c.append(top);
+      const lg = mkE('div', 'nd-lig');
+      const lst = () => { lg.replaceChildren(); const ids = ndLig[ix].filter(ntEntExiste);
+        lg.append(mkE('span', 'nd-lk', ids.length ? 'Ligado a:' : (n.origem === 'planilha' && n.data < ntInicioApp() ? 'Chegou antes do app: sem entrada para ligar.' : 'Sem entrada ligada.')));
+        for (const eid of ids) { const ch = mkE('span', 'nt-chip', ntEntTxt(eid)); if (gest) { const x = mkE('button', '', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Desligar esta entrada'); x.onclick = () => { ndLig[ix] = ndLig[ix].filter((z) => z !== eid); lst(); }; ch.append(x); } lg.append(ch); }
+        if (gest) { const cand = ntCandidatas(it).filter((z) => !ndLig[ix].includes(z.id)); if (cand.length) { const s = mkE('select', 'nd-add'); s.setAttribute('aria-label', 'Ligar a uma entrada'); s.append(new Option('+ Ligar a uma entrada…', ''), ...cand.map((z) => new Option(z.txt, z.id))); s.onchange = () => { if (s.value) { ndLig[ix].push(s.value); lst(); } }; lg.append(s); } }
+      };
+      lst(); c.append(lg); box.append(c);
+    });
+    $('ndBtn').hidden = !pode; $('ndDel').hidden = !gest;
+    $('ndMsg').className = 'msg'; $('ndMsg').textContent = '';
+    ntOpen('dNota');
+  }
+  $('fNota').addEventListener('submit', async (ev) => {
+    ev.preventDefault(); if ($('fNota').dataset.sem === '1' && ndSem) { await ndSemSubmit(); return; }
+    const n = ndAtual; if (!n) return; const m = $('ndMsg'); m.className = 'msg err';
+    const nf = $('ndNf').value.trim().replace(/\s+/g, ''), forn = $('ndForn').value.trim().slice(0, 60), obs = $('ndObs').value.trim().slice(0, 140);
+    const mudouLig = n.itens.some((it, i) => JSON.stringify(it.ent) !== JSON.stringify(ndLig[i]));
+    if (nf === n.nf && forn === n.fornecedor && obs === n.obs && !mudouLig) { m.className = 'msg'; m.textContent = 'Nada foi alterado.'; return; }
+    const ok = await save((st) => { const x = (st.notas || []).find((z) => z.id === n.id); if (!x) return; x.nf = nf; x.fornecedor = forn; x.obs = obs; if (mudouLig && ntGestao()) x.itens = (x.itens || []).map((it, i) => Object.assign({}, it, { ent: ndLig[i] || it.ent || [] })); if (mudouLig) delete x.conf; }, m, 'Nota salva.');
+    if (ok) ntClose('dNota');
+  });
+  $('ndDel').addEventListener('click', async () => {
+    const n = ndAtual; if (!n || !ntGestao()) return;
+    if (!confirm(`Excluir a nota ${n.nf || 'sem número'}? As entradas de estoque ligadas a ela continuam lançadas e passam a aparecer como "Sem nota".`)) return;
+    const ok = await save((st) => { st.notas = (st.notas || []).filter((z) => z.id !== n.id); }, $('ndMsg'), 'Nota excluída.');
+    if (ok) ntClose('dNota');
+  });
+  // entradas sem nota: criar a nota com elas (não muda o estoque)
+  function openNotaSem(g) {
+    ndAtual = null; const pode = ntPode();
+    $('dNotaT').textContent = 'Entrada sem nota';
+    $('dNotaS').textContent = `${dFull(g.data)} · ${ntMatNome(g.k)} · lançada no estoque sem número de nota`;
+    $('ndCabL').textContent = pode ? 'Criar a nota destas entradas (o estoque não muda)' : 'Dados da nota';
+    $('ndNf').value = g.nf || ''; $('ndData').value = g.data; $('ndForn').value = g.forn || ''; $('ndObs').value = '';
+    for (const x of ['ndNf', 'ndForn', 'ndObs']) $(x).disabled = !pode;
+    const box = $('ndItens'); box.replaceChildren(); box.append(mkE('h3', 'nd-h', 'Entradas'));
+    for (const e of g.ents) { const c = mkE('div', 'nd-item'), top = mkE('div', 'nd-top'); const q = g.tipo === 'chapa' ? e.chapas : e.pecas, [q1, q2] = ntQtdTxt(g.tipo, g.k, q); const l = mkE('div'); l.append(mkE('b', '', ntMatNome(g.k)), mkE('div', 'nt-sub', [g.tipo === 'chapa' ? 'Chapa' : 'Pacote pronto', e.obs, e.medida].filter(Boolean).join(' · '))); const r = mkE('div', 'nd-q'); r.append(mkE('b', '', q1), mkE('div', 'nt-sub', q2)); top.append(l, r); c.append(top); box.append(c); }
+    $('ndBtn').hidden = !pode; $('ndBtn').textContent = 'Criar nota'; $('ndDel').hidden = true;
+    $('ndMsg').className = 'msg'; $('ndMsg').textContent = '';
+    $('fNota').dataset.sem = '1'; ndSem = g;
+    ntOpen('dNota');
+  }
+  async function ndSemSubmit() {
+    const g = ndSem, m = $('ndMsg'); m.className = 'msg err';
+    const nf = $('ndNf').value.trim().replace(/\s+/g, ''), forn = $('ndForn').value.trim().slice(0, 60), obs = $('ndObs').value.trim().slice(0, 140);
+    if (!nf) { m.textContent = 'Informe o número da nota.'; $('ndNf').focus(); return; }
+    const nota = { id: 'nt' + ntId(), nf, data: g.data, fornecedor: forn, obs, origem: 'app', em: new Date().toISOString(), itens: g.ents.map((e) => ({ desc: g.tipo === 'chapa' ? (e.medida ? `${ntMatNome(g.k)} ${e.medida}` : ntMatNome(g.k)) : (e.obs || 'Pacotes prontos'), tipo: g.tipo, mat: g.k, matNome: ntMatNome(g.k), qtd: g.tipo === 'chapa' ? e.chapas : e.pecas, un: g.tipo === 'chapa' ? 'chapa' : 'peca', ent: [e.id] })) };
+    const ok = await save((st) => { st.notas = [...(st.notas || []), nota]; }, m, `Nota ${nf} criada e ligada às entradas.`);
+    if (ok) ntClose('dNota');
+  }
+  $('dNota').addEventListener('close', () => { $('fNota').dataset.sem = ''; ndSem = null; $('ndBtn').textContent = 'Salvar'; });
+
+  // --- Relatório de notas
+  function nrDados() {
+    const de = $('nrDe').value || '0000', ate = $('nrAte').value || '9999', inP = (d) => d >= de && d <= ate;
+    const notas = S.notas.filter((n) => inP(n.data));
+    const lig = ntLigadas();
+    const mats = new Map(); const M = (k) => { if (!mats.has(k)) mats.set(k, { k, nome: ntMatNome(k), chE: 0, chS: 0, chSem: 0, pcE: 0, pcS: 0, pcSem: 0, nfs: new Set() }); return mats.get(k); };
+    for (const n of notas) for (const it of n.itens) { const x = M(it.mat); if (it.tipo === 'chapa') x.chE += it.qtd; else x.pcE += it.qtd; if (n.nf) x.nfs.add(n.nf); }
+    for (const e of S.entradas) if (inP(e.data) && !lig.has(e.id)) M(matKey(e)).chSem += e.chapas;
+    for (const p of S.estoque) if (p.tipo === 'entrada' && inP(p.data) && !lig.has(p.id)) M(p.mat || CURK).pcSem += p.pecas;
+    for (const b of S.baixasAll) { if (!inP(b.data) || isUsi(b.etapa)) continue; const o = ordOf(b); if (!o || isCncP(o)) continue; M(keyOfOrd(o)).chS += b.qtd * cplOf(o); }
+    for (const s of S.saidasMat) if (inP(s.data)) M(s.mat).chS += s.chapas;
+    for (const p of S.estoque) if (p.tipo === 'saida' && inP(p.data)) M(p.mat || CURK).pcS += p.pecas;
+    return { de, ate, notas, mats: [...mats.values()].filter((x) => x.chE + x.chS + x.chSem + x.pcE + x.pcS + x.pcSem > 0).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')) };
+  }
+  function nrTabela(cols, rows, foot) {
+    const box = mkE('div', 'tbox'), t = mkE('table', 'nr-t'), th = mkE('thead'), hr = mkE('tr');
+    for (const [c, al] of cols) { const x = mkE('th', '', c); if (al) x.style.textAlign = al; hr.append(x); } th.append(hr); t.append(th);
+    const tb = mkE('tbody'); for (const r of rows) { const tr = mkE('tr'); r.forEach((v, i) => { const td = mkE('td', cols[i][1] === 'left' ? 'l' : ''); if (Array.isArray(v)) { td.append(mkE('b', '', v[0])); if (v[1]) td.append(mkE('div', 'nt-sub', v[1])); } else td.textContent = v; tr.append(td); }); tb.append(tr); }
+    t.append(tb); if (foot) { const tf = mkE('tfoot'), tr = mkE('tr'); for (const v of foot) tr.append(mkE('td', '', v)); tf.append(tr); t.append(tf); } box.append(t); return box;
+  }
+  function nrLinhas(D) {
+    const out = [];
+    if (nrAgr === 'mat') {
+      const ch = D.mats.filter((x) => x.chE + x.chS + x.chSem > 0), pc = D.mats.filter((x) => x.pcE + x.pcS + x.pcSem > 0);
+      const lt = (k, v) => { const c = ntCpl(k); return c ? `${nf1.format(v / c)} lotes` : ''; };
+      if (ch.length) out.push({ t: 'Chapas', cols: [['Material', 'left'], ['Entrou nas notas'], ['Entrou sem nota'], ['Saiu (corte e saídas)'], ['Notas', 'left']],
+        rows: ch.map((x) => [x.nome, [nf0.format(x.chE), lt(x.k, x.chE)], [nf0.format(x.chSem), x.chSem ? lt(x.k, x.chSem) : ''], [nf0.format(x.chS), lt(x.k, x.chS)], [...x.nfs].join(' · ') || '—']),
+        foot: ['Total de chapas', nf0.format(ch.reduce((a, x) => a + x.chE, 0)), nf0.format(ch.reduce((a, x) => a + x.chSem, 0)), nf0.format(ch.reduce((a, x) => a + x.chS, 0)), ''] });
+      if (pc.length) out.push({ t: 'Pacotes prontos', cols: [['Material', 'left'], ['Entrou nas notas'], ['Entrou sem nota'], ['Saiu (saídas de acabados)'], ['Notas', 'left']],
+        rows: pc.map((x) => { const P = ntP(x.k); return [x.nome, [`${nf1.format(x.pcE / P)} pac.`, `${nf0.format(x.pcE)} peças`], [`${nf1.format(x.pcSem / P)} pac.`, ''], [`${nf1.format(x.pcS / P)} pac.`, `${nf0.format(x.pcS)} peças`], [...x.nfs].join(' · ') || '—']; }) });
+    } else if (nrAgr === 'nota') {
+      const ns = [...D.notas].sort((a, b) => a.data.localeCompare(b.data) || a.nf.localeCompare(b.nf));
+      out.push({ t: 'Notas do período', cols: [['Chegou'], ['Nº da nota', 'left'], ['Fornecedor', 'left'], ['Itens', 'left'], ['Quantidade'], ['Situação', 'left']],
+        rows: ns.map((n) => [dd(n.data), n.nf || 'sem nº', n.fornecedor || '—', n.itens.map((i) => `${i.matNome || ntMatNome(i.mat)}${i.desc ? ' (' + i.desc + ')' : ''}`).join(' · '), n.itens.map((i) => ntQtdTxt(i.tipo, i.mat, i.qtd)[0]).join(' + '), ntSit(n).t]) });
+    } else {
+      const fs = new Map(); for (const n of D.notas) { const f = n.fornecedor || 'Não informado'; if (!fs.has(f)) fs.set(f, { f, n: 0, ch: 0, pc: 0, P: 300 }); const x = fs.get(f); x.n++; for (const i of n.itens) { if (i.tipo === 'chapa') x.ch += i.qtd; else { x.pc += i.qtd / ntP(i.mat); } } }
+      out.push({ t: 'Por fornecedor', cols: [['Fornecedor', 'left'], ['Notas'], ['Chapas'], ['Pacotes prontos']], rows: [...fs.values()].sort((a, b) => b.ch - a.ch).map((x) => [x.f, nf0.format(x.n), nf0.format(x.ch), nf1.format(x.pc)]) });
+    }
+    return out;
+  }
+  function drawNotasRel() {
+    if (!$('nrDe').value) { const h = todayISO(); $('nrDe').value = h.slice(0, 8) + '01'; $('nrAte').value = h; }
+    const D = nrDados(), box = $('nrBody'); box.replaceChildren();
+    const L = nrLinhas(D);
+    if (!L.length || L.every((x) => !x.rows.length)) { box.append(mkE('p', 'hint', 'Nada entrou nem saiu nesse período.')); return; }
+    for (const s of L) { box.append(mkE('h3', 'nd-h', `${s.t} · ${dd(D.de)} a ${dd(D.ate)}`)); box.append(nrTabela(s.cols, s.rows, s.foot)); }
+    box.append(mkE('p', 'hint', '"Entrou nas notas" soma os itens das notas do período. "Entrou sem nota" são entradas lançadas no estoque que ainda não têm nota ligada. A contagem física continua sendo a base do estoque.'));
+  }
+  for (const id of ['nrDe', 'nrAte']) $(id).addEventListener('change', drawNotasRel);
+  for (const b of $('nrAgr').querySelectorAll('button')) b.addEventListener('click', () => { nrAgr = b.dataset.g; for (const x of $('nrAgr').querySelectorAll('button')) { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', String(x === b)); } drawNotasRel(); });
+  $('nrPdf').addEventListener('click', async () => {
+    const msg = $('nrMsg'); msg.className = 'msg'; msg.textContent = '';
+    if (!S.dl) { msg.className = 'msg err'; msg.textContent = 'Nesta visualização não é possível baixar arquivos.'; return; }
+    if (!window.jspdf || !window.jspdf.jsPDF) { msg.className = 'msg err'; msg.textContent = 'O gerador de PDF não carregou. Recarregue a página.'; return; }
+    const D = nrDados(), L = nrLinhas(D), doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
+    const X = 14, W = 269; const f = (st, sz, rgb) => { doc.setFont('helvetica', st); doc.setFontSize(sz); doc.setTextColor(...(rgb || [13, 27, 46])); };
+    f('bold', 8, [11, 75, 143]); doc.text('INDUSTRIAL MADEIRAS DO BRASIL · CORTE E USINAGEM', X, 14);
+    f('bold', 18); doc.text('Relatório de notas · entradas e saídas', X, 23); f('normal', 9.5, [90, 107, 128]); doc.text(`${dd(D.de)} a ${dd(D.ate)} · ${nrAgr === 'mat' ? 'por material' : nrAgr === 'nota' ? 'por nota' : 'por fornecedor'} · gerado em ${dFull(todayISO())}`, X, 29);
+    doc.setDrawColor(6, 47, 97); doc.setLineWidth(0.8); doc.line(X, 32, X + W, 32); doc.setLineWidth(0.2);
+    let y = 41; const txt = (v) => (Array.isArray(v) ? [v[0], v[1]].filter(Boolean).join(' · ') : String(v)).replace(/[−–]/g, '-');
+    for (const s of L) {
+      if (y > 180) { doc.addPage(); y = 18; }
+      f('bold', 11); doc.text(s.t, X, y); y += 6;
+      const n = s.cols.length, ws = s.cols.map((c, i) => (i === 0 ? 62 : c[1] === 'left' ? (W - 62) / n * 1.6 : (W - 62) / n * 0.8)); const tot = ws.reduce((a, b) => a + b, 0); for (let i = 0; i < n; i++) ws[i] = ws[i] * W / tot;
+      const linha = (vals, bold, head) => { let x = X; const cells = vals.map((v, i) => doc.splitTextToSize(txt(v), ws[i] - 3)); const h = Math.max(...cells.map((c) => c.length)) * 4 + 2.5; if (y + h > 196) { doc.addPage(); y = 18; } vals.forEach((v, i) => { f(bold ? 'bold' : 'normal', head ? 7.5 : 8.6, head ? [90, 107, 128] : [13, 27, 46]); const al = s.cols[i][1] === 'left' || i === 0 ? 'left' : 'right'; doc.text(cells[i], al === 'right' ? x + ws[i] - 2 : x, y, al === 'right' ? { align: 'right' } : undefined); x += ws[i]; }); y += h; doc.setDrawColor(230, 236, 243); doc.line(X, y - 3.2, X + W, y - 3.2); };
+      linha(s.cols.map((c) => c[0].toUpperCase()), true, true);
+      for (const r of s.rows) linha(r, false);
+      if (s.foot) linha(s.foot, true);
+      y += 6;
+    }
+    f('normal', 7.5, [138, 155, 176]); doc.text('"Entrou nas notas" = itens das notas do período. "Entrou sem nota" = entradas no estoque sem nota ligada. A contagem física continua sendo a base do estoque.', X, 203);
+    try { await S.dl.save({ filename: `Relatorio-notas-${D.de.split('-').reverse().join('-')}-a-${D.ate.split('-').reverse().join('-')}.pdf`, data: doc.output('arraybuffer') }); msg.className = 'msg ok'; msg.textContent = 'PDF gerado.'; }
+    catch (e) { if (!(e && e.code === 'declined')) { msg.className = 'msg err'; msg.textContent = 'Não foi possível baixar o PDF.'; } }
   });
 
   // ===== Pedidos para as máquinas
@@ -4133,7 +4613,7 @@ const MARKUP = `
   $('tvFull').addEventListener('click', () => { try { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); } catch (e) {} });
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && curView === 'tv' && !document.fullscreenElement) show('painel', true); });
 
-  const VIEWS = { op: 'Tela da máquina', tv: 'Modo TV', painel: 'Acompanhamento de produção', lancar: 'Dar baixa na produção', relatorio: 'Relatório do dia', estoque: 'Estoque', ordens: 'Pedidos e fila de produção', diario: 'Plano × realizado por dia', historico: 'Baixas lançadas', params: 'Parâmetros do plano' };
+  const VIEWS = { notas: 'Entrada de notas', op: 'Tela da máquina', tv: 'Modo TV', painel: 'Acompanhamento de produção', lancar: 'Dar baixa na produção', relatorio: 'Relatório do dia', estoque: 'Estoque', ordens: 'Pedidos e fila de produção', diario: 'Plano × realizado por dia', historico: 'Baixas lançadas', params: 'Parâmetros do plano' };
   let curView = 'painel';
   try { const v = sessionStorage.getItem('cu-view'); if (v && VIEWS[v]) curView = v; } catch (e) {}
   { const h = location.hash.slice(1); if (VIEWS[h]) curView = h; }
@@ -4142,6 +4622,7 @@ const MARKUP = `
     if (!VIEWS[v] || (v === 'lancar' && !S.canWrite)) v = 'painel';
     if (window.__IMB && window.__IMB.papel === 'operador') v = 'op';
     else if (window.__IMB && window.__IMB.papel === 'tv') v = 'tv';
+    else if (window.__IMB && window.__IMB.papel === 'recebimento' && v !== 'estoque') v = 'notas';
     else if (v === 'params' && window.__IMB && window.__IMB.papel === 'supervisor') v = 'painel';
     else if (v === 'op' && window.__IMB) v = 'painel';
     curView = v;
