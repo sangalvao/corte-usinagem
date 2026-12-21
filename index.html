@@ -369,6 +369,9 @@ dialog.sheet.wide { width: min(880px, calc(100vw - 32px)); }
 .ms b { font-size: 1.2rem; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .ms small { font-size: .72rem; color: var(--muted); display: block; }
 .miact { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.htabs { margin-bottom: 14px; } .hrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 10px; } .hrow .seg { margin: 0; }
+.pcard .qbx { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; border: 0; background: var(--lc, #0b4b8f); color: #fff; border-radius: 999px; padding: 8px 14px; min-height: 36px; font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.pcard .qbx:hover { filter: brightness(1.08); }
 .seg { display: inline-flex; background: var(--app); border-radius: 12px; padding: 3px; gap: 2px; align-self: flex-start; flex-wrap: wrap; }
 .seg button { border: 0; background: transparent; padding: 7px 16px; border-radius: 9px; font-weight: 600; font-size: .84rem; color: var(--muted); }
 .seg button.on { background: var(--panel); color: var(--fg); box-shadow: 0 1px 4px rgba(40, 45, 90, .12); }
@@ -816,7 +819,6 @@ const MARKUP = `
     <nav class="nav" aria-label="Seções">
       <h3>Início</h3>
       <a href="#painel" class="on" data-go="painel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Painel</a>
-      <a href="#lancar" data-go="lancar" id="navLancar" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Dar baixa</a>
       <a href="#estoque" data-go="estoque"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>Estoque</a>
       <a href="#notas" data-go="notas" id="navNotas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>Entrada de notas</a>
       <a href="#ordens" data-go="ordens"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5h.01M4 12h.01M4 19h.01" stroke-width="3" stroke-linecap="round"/></svg>Pedidos</a>
@@ -1308,13 +1310,26 @@ const MARKUP = `
           </table>
         </div>
       </section>
-      <details class="card hist">
-        <summary class="card-h"><h2>Histórico · pedidos concluídos</h2><span class="hint" id="ordHC"></span></summary>
-        <div class="tbox">
-          <table>
-            <thead><tr><th>Pedido</th><th style="text-align:left">Material</th><th style="text-align:left">Medida</th><th>Máquina</th><th>Processo</th><th>Andamento</th><th>Pacotes</th><th>Situação</th><th></th></tr></thead>
-            <tbody id="tOrdH"></tbody>
-          </table>
+      <details class="card hist" id="historico">
+        <summary class="card-h"><h2>Histórico</h2><span class="hint">baixas lançadas e pedidos concluídos</span></summary>
+        <div class="seg htabs" role="tablist" aria-label="Histórico"><button type="button" role="tab" data-ht="bx" class="on" aria-selected="true">Baixas</button><button type="button" role="tab" data-ht="ped" aria-selected="false">Pedidos concluídos</button></div>
+        <div class="hpane" data-hp="bx">
+          <div class="hrow"><div class="seg" id="hFil" role="tablist" aria-label="Filtrar por máquina"></div><span class="hint" id="hCount"></span></div>
+          <div class="tbox">
+            <table>
+              <thead><tr><th>Data</th><th>Máquina</th><th style="text-align:left">Pedido</th><th>Quantidade</th><th>Peças</th><th style="text-align:left">Observação</th><th id="thAcao"></th></tr></thead>
+              <tbody id="tHist"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="hpane" data-hp="ped" hidden>
+          <p class="hint" id="ordHC" style="margin:0 0 8px"></p>
+          <div class="tbox">
+            <table>
+              <thead><tr><th>Pedido</th><th style="text-align:left">Material</th><th style="text-align:left">Medida</th><th>Máquina</th><th>Processo</th><th>Andamento</th><th>Pacotes</th><th>Situação</th><th></th></tr></thead>
+              <tbody id="tOrdH"></tbody>
+            </table>
+          </div>
         </div>
       </details>
 
@@ -1394,24 +1409,6 @@ const MARKUP = `
         </form>
       </dialog>
     </div>
-
-    <section class="card" id="lancar" data-view="lancar" hidden>
-      <div class="card-h"><h2>Pedidos ativos</h2><span class="hint" id="lanCount"></span></div>
-      <p class="hint" style="margin:-4px 0 12px">Toque no pedido para lançar a baixa. Pedido concluído sai daqui sozinho.</p>
-      <p class="msg" id="lanMsg" role="status"></p>
-      <div class="pgrid" id="lanCards"></div>
-    </section>
-
-    <details class="card hist" id="historico" data-view="lancar" hidden>
-        <summary class="card-h"><h2>Histórico de baixas</h2><span class="hint" id="hCount"></span></summary>
-        <div class="seg" id="hFil" role="tablist" aria-label="Filtrar por máquina"></div>
-        <div class="tbox">
-          <table>
-            <thead><tr><th>Data</th><th>Máquina</th><th style="text-align:left">Pedido</th><th>Quantidade</th><th>Peças</th><th style="text-align:left">Observação</th><th id="thAcao"></th></tr></thead>
-            <tbody id="tHist"></tbody>
-          </table>
-        </div>
-      </details>
 
     <dialog class="sheet lan" id="dLan" aria-labelledby="dLanT">
       <form id="fBaixa" novalidate>
@@ -1707,7 +1704,6 @@ const MARKUP = `
     const planEnd = M.plan.length ? M.plan[M.plan.length - 1].date : c.data_inicio;
     $('resumoPlano').textContent = `${ordLabel(c.ordem)} · ${nf0.format(c.lotes)} lotes · ${nf0.format(c.lotes * c.chapas_por_lote)} chapas · ${nf0.format(M.total)} peças = ${nf1.format(M.total / P)} pacotes de ${nf0.format(P)} · início ${ddw(c.data_inicio)} · fim planejado ${ddw(planEnd)}`;
     $('sLotes').textContent = nf0.format(c.lotes); $('sDias').textContent = nf0.format(M.plan.length); $('sLanc').textContent = nf0.format(S.baixas.length);
-    $('navLancar').hidden = !S.canWrite;
 
     const pr = M.started ? M.planAt(M.ref) : { cut: 0, usi: 0 };
     const rr = M.started ? M.realAt(M.ref) : { cut: 0, usi: 0 };
@@ -1982,7 +1978,7 @@ const MARKUP = `
     $('hCount').textContent = rows.length ? `${rows.length} lançamento${rows.length > 1 ? 's' : ''}${S.histMaq ? ' · ' + ETAPAS[S.histMaq] : ''}` : '';
     if (!rows.length) {
       const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 6; td.className = 'empty';
-      td.textContent = S.histMaq ? `Nenhuma baixa lançada em ${ETAPAS[S.histMaq]}.` : S.canWrite ? 'Nenhuma baixa ainda. Lance a primeira no quadro "Dar baixa na produção".' : 'Nenhuma baixa lançada ainda. Os lançamentos aparecem aqui assim que forem feitos.';
+      td.textContent = S.histMaq ? `Nenhuma baixa lançada em ${ETAPAS[S.histMaq]}.` : S.canWrite ? 'Nenhuma baixa ainda. Lance a primeira tocando em "+ Baixa" num pedido.' : 'Nenhuma baixa lançada ainda. Os lançamentos aparecem aqui assim que forem feitos.';
       tr.append(td); tb.append(tr); return;
     }
     for (const b of rows) {
@@ -2057,7 +2053,7 @@ const MARKUP = `
     $('fBtn').disabled = true;
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     const ok = await save((st) => { st.baixas.push(Object.assign({ id, data, etapa, qtd, obs: $('fObs').value.trim().slice(0, 140), em: new Date().toISOString() }, ch ? { chapas: vIn } : {}, $('fPed').value && $('fPed').value !== 'base' ? { ordem: $('fPed').value } : {})); }, msg, `Baixa lançada: ${ch ? `${nf0.format(vIn)} chapa(s) (${nf1.format(qtd)} lote)` : `${nf1.format(qtd)} ${cnc ? 'pacote(s)' : 'lote(s)'}`} em ${ETAPAS[etapa]}, ${dd(data)}.`);
-    if (ok) { const lm = $('lanMsg'); lm.className = 'msg ok'; lm.textContent = msg.textContent; } else $('fBtn').disabled = false;
+    if (ok) { const lm = $('ordMsg'); lm.className = 'msg ok'; lm.textContent = msg.textContent; } else $('fBtn').disabled = false;
   });
 
   $('fPar').addEventListener('submit', async (ev) => {
@@ -3625,7 +3621,7 @@ const MARKUP = `
     if (!list.length) box.append(mkE('p', 'empty', S.pedFil === 'todos' ? 'Nenhum pedido ativo no momento. Os concluídos ficam no histórico, logo abaixo.' : 'Nenhum pedido ativo nesta máquina.'));
     for (const o of list) {
       const id = o ? o.id : 'base', r = F.out.find((q) => q.id === id), s = ordStats(o), cnc = procOf(o) === 'cnc';
-      const c = mkE('button', 'pcard lcard'); c.type = 'button'; { const [lc, lt] = palOf(o); c.style.setProperty('--lc', lc); c.style.setProperty('--lt', lt); }
+      const c = mkE('div', 'pcard lcard'); c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-label', `Ver detalhes de ${nomeOf(o)}`); c.style.cursor = 'pointer'; { const [lc, lt] = palOf(o); c.style.setProperty('--lc', lc); c.style.setProperty('--lt', lt); }
       const cP = isCncP(o), uP = usiPcOf(o) / pppOf(o);
       const t = mkE('div', 'pt'); t.append(mkE('b', 'nm', nomeOf(o)), procTag(o));
       c.append(t, mkE('div', 'sub', [o ? o.material : curMat(), o ? o.fabricante : baseCfg().fabricante, o && o.medida].filter(Boolean).join(' · ')));
@@ -3635,6 +3631,8 @@ const MARKUP = `
       const r1 = mkE('div', 'row'); r1.append(mkE('span', '', cP ? `${nf1.format(Math.min(uP, s.tot))} de ${nf1.format(s.tot)} pacotes` : `${nf0.format(s.cutCh)} de ${nf0.format(s.tot)} chapas`), mkE('span', '', cP ? MAQN[o.maquina] : SECN[secOf(o)].replace('As duas seccionadoras', 'Secc. 1 e 2').replace('Seccionadora', 'Secc.'))); c.append(r1);
       const r2 = mkE('div', 'row'); r2.append(mkE('span', '', cP ? `pacotes de ${nf0.format(pppOf(o))} peças` : `${nf1.format(s.pac)} de ${nf1.format(s.totPac)} pacotes`), mkE('span', '', r ? (cP ? (!r.usiDone ? `CNC até ${dd(F.dt(r.u1, true))}` : 'concluído') : (!r.cutDone ? (r.rate > 0 ? `corte até ${dd(F.dt(r.t1, true))}` : '') : 'concluído')) : '')); c.append(r2);
       c.onclick = () => { selOrd(id); openPed(id); };
+      c.onkeydown = (ev) => { if (ev.target === c && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); c.click(); } };
+      if (S.canWrite) { const q = mkE('button', 'qbx'); q.type = 'button'; q.setAttribute('aria-label', `Dar baixa em ${nomeOf(o)}`); q.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'; q.append('Baixa'); q.onclick = (ev) => { ev.stopPropagation(); openLan(id); }; c.append(q); }
       box.append(c);
     }
     const sel = ordAtual();
@@ -3695,9 +3693,15 @@ const MARKUP = `
   dPed.addEventListener('click', (ev) => { if (ev.target === dPed) closePed(); });
   $('pdVer').addEventListener('click', () => { closePed(); const h = document.querySelector('.selhead'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   $('pdBaixa').addEventListener('click', () => {
-    const id = pedAberto; closePed(); show('lancar', true); openLan(id);
+    const id = pedAberto; closePed(); openLan(id);
   });
 
+
+  // histórico: abas Baixas / Pedidos concluídos
+  for (const t of document.querySelectorAll('#historico [data-ht]')) t.addEventListener('click', () => {
+    for (const x of document.querySelectorAll('#historico [data-ht]')) { const on = x === t; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); }
+    for (const p of document.querySelectorAll('#historico [data-hp]')) p.hidden = p.dataset.hp !== t.dataset.ht;
+  });
 
   // ===== Dar baixa em cards
   const PAL = [['#0b4b8f', '#e8f0f9'], ['#0a7ae0', '#e6f1ff'], ['#0f9a72', '#e3f6ef'], ['#d9730d', '#fff1df'], ['#d6336c', '#fde8f0'], ['#0b8fa3', '#e0f5f8'], ['#b98900', '#fff4cf'], ['#a86b00', '#fbf1dc']];
@@ -4633,13 +4637,14 @@ const MARKUP = `
   $('tvFull').addEventListener('click', () => { try { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); } catch (e) {} });
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && curView === 'tv' && !document.fullscreenElement) show('painel', true); });
 
-  const VIEWS = { notas: 'Entrada de notas', op: 'Tela da máquina', tv: 'Modo TV', painel: 'Acompanhamento de produção', lancar: 'Dar baixa na produção', relatorio: 'Relatório do dia', estoque: 'Estoque', ordens: 'Pedidos e fila de produção', diario: 'Plano × realizado por dia', historico: 'Baixas lançadas', params: 'Parâmetros do plano' };
+  const VIEWS = { notas: 'Entrada de notas', op: 'Tela da máquina', tv: 'Modo TV', painel: 'Acompanhamento de produção', relatorio: 'Relatório do dia', estoque: 'Estoque', ordens: 'Pedidos e fila de produção', diario: 'Plano × realizado por dia', historico: 'Baixas lançadas', params: 'Parâmetros do plano' };
   let curView = 'painel';
   try { const v = sessionStorage.getItem('cu-view'); if (v && VIEWS[v]) curView = v; } catch (e) {}
   { const h = location.hash.slice(1); if (VIEWS[h]) curView = h; }
   function show(v, user) {
-    if (v === 'historico') v = 'lancar';
-    if (!VIEWS[v] || (v === 'lancar' && !S.canWrite)) v = 'painel';
+    const v0 = v;
+    if (v === 'historico' || v === 'lancar') { v = 'ordens'; const h = document.getElementById('historico'); if (h && v0 === 'historico') h.open = true; }
+    if (!VIEWS[v]) v = 'painel';
     if (window.__IMB && window.__IMB.papel === 'operador') v = 'op';
     else if (window.__IMB && window.__IMB.papel === 'tv') v = 'tv';
     else if (window.__IMB && window.__IMB.papel === 'recebimento' && v !== 'estoque') v = 'notas';
