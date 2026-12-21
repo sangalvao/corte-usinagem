@@ -1195,6 +1195,14 @@ const MARKUP = `
         </form>
       </dialog>
 
+      <dialog class="sheet" id="dRelE" aria-labelledby="dRelET"><div class="sheet-in">
+        <div class="sheet-h"><div><h2 id="dRelET">Relatório</h2><p class="hint" id="dRelES">Relatório em PDF deste material</p></div><button type="button" class="xbtn" id="dRelEX" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="escolha">
+          <button type="button" class="esc ent" id="relSim"><span class="ei" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 14h8"/></svg></span><b>Relatório simplificado</b><small>O que tem em estoque e a previsão, com entradas e saídas</small></button>
+          <button type="button" class="esc sai" id="relDet"><span class="ei" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 12h8M8 15h8M8 18h5"/></svg></span><b>Relatório detalhado</b><small>Tudo dia a dia: entradas, corte, CNC e saídas</small></button>
+        </div>
+      </div></dialog>
+
       <dialog class="sheet" id="dAcaE" aria-labelledby="dAcaET"><div class="sheet-in">
         <div class="sheet-h"><div><h2 id="dAcaET">Acabados</h2><p class="hint" id="dAcaES">Pacotes prontos deste material</p></div><button type="button" class="xbtn" id="dAcaEX" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         <div class="escolha">
@@ -1235,7 +1243,7 @@ const MARKUP = `
         <div class="mi">
           <div class="sheet-h"><div><h2 id="dMiT" tabindex="-1" autofocus></h2><p class="hint" id="dMiS"></p></div><button type="button" class="xbtn" id="dMiX" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
           <div class="mtop" id="miStats"></div>
-          <div class="miact"><button class="btn" type="button" id="miEnt"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:-3px;margin-right:6px"><path d="M12 5v14M5 12h14"/></svg>Entrada deste material</button><button class="btn-sec" type="button" id="miSai"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:-3px;margin-right:6px"><path d="M5 12h14"/></svg>Saída deste material</button><button class="btn-sec" type="button" id="miAca"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-3px;margin-right:6px"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/></svg>Acabados</button><button class="btn-sec" type="button" id="qPdfS">Relatório simplificado</button><button class="btn-sec" type="button" id="qPdf">Relatório detalhado</button></div>
+          <div class="miact"><button class="btn" type="button" id="miEnt"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:-3px;margin-right:6px"><path d="M12 5v14M5 12h14"/></svg>Entrada deste material</button><button class="btn-sec" type="button" id="miSai"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:-3px;margin-right:6px"><path d="M5 12h14"/></svg>Saída deste material</button><button class="btn-sec" type="button" id="miAca"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-3px;margin-right:6px"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/></svg>Acabados</button><button class="btn-sec" type="button" id="qRel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-3px;margin-right:6px"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Relatório</button></div>
           <p class="msg" id="qPdfMsg" role="status"></p>
           <div class="seg" role="tablist" aria-label="Registros"><button type="button" role="tab" data-tab="mov" class="on">Movimento</button><button type="button" role="tab" data-tab="ent">Entradas</button><button type="button" role="tab" data-tab="sai">Cortes e saídas</button><button type="button" role="tab" data-tab="pac">Acabados (pacotes)</button></div>
           <div class="tabp" data-tab-p="mov">
@@ -4091,7 +4099,7 @@ const MARKUP = `
     line('Saldo em estoque', E.saldo, '', true);
     labelTbl(ts.closest('table'));
     $('qCard').hidden = !S.canWrite;
-    $('qPdf').hidden = !S.dl;
+    $('relDet').hidden = !S.dl;
     $('miEnt').hidden = !S.canWrite; $('miSai').hidden = !S.canWrite || !(g.est > 0); $('miAca').hidden = !S.canWrite;
     const tb = $('tEst'); tb.replaceChildren();
     const movs = E.all.filter((m) => m.tipo !== 'chapas');
@@ -4541,8 +4549,14 @@ const MARKUP = `
     }
     await pdfSalvar(doc, `Estoque-detalhado-${String(g.nome).replace(/[^\w]+/g, '-')}-${hoje.split('-').reverse().join('-')}.pdf`, msg);
   }
-  $('qPdfS').addEventListener('click', () => { const g = matGroups(model()).find((x) => x.k === estKey()); if (g) gerarPdfSimples(g); });
-  $('qPdf').addEventListener('click', () => { const g = matGroups(model()).find((x) => x.k === estKey()); if (g) gerarPdfDet(g); });
+  // botão "Relatório": abre a escolha entre simplificado e detalhado
+  const dRelE = $('dRelE'), relG = () => matGroups(model()).find((x) => x.k === estKey());
+  const closeRelE = () => { if (dRelE.open) { if (typeof dRelE.close === 'function') dRelE.close(); else dRelE.removeAttribute('open'); } };
+  $('qRel').addEventListener('click', () => { const g = relG(); $('dRelES').textContent = g ? `${[g.nome, g.fab].filter(Boolean).join(' · ')} · em PDF` : 'Relatório em PDF deste material'; if (typeof dRelE.showModal === 'function') dRelE.showModal(); else dRelE.setAttribute('open', ''); });
+  $('dRelEX').addEventListener('click', closeRelE);
+  dRelE.addEventListener('click', (ev) => { if (ev.target === dRelE) closeRelE(); });
+  $('relSim').addEventListener('click', () => { closeRelE(); const g = relG(); if (g) gerarPdfSimples(g); });
+  $('relDet').addEventListener('click', () => { closeRelE(); const g = relG(); if (g) gerarPdfDet(g); });
 
   // ===== Modo TV
   function drawTv() {
