@@ -319,6 +319,7 @@ body.tvmode .main { padding: clamp(14px, 1.8vw, 36px); gap: 0; }
 .tveh .l { font-size: 1.5em; font-weight: 800; font-variant-numeric: tabular-nums; } .tveh small { display: block; font-size: .78em; font-weight: 600; opacity: .8; margin-top: .2em; }
 .tvest2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: .8em; }
 .tvest2 .tve b em { font-style: normal; font-size: .5em; font-weight: 600; color: #b8c6dc; }
+.tvsum small { margin-top: .25em; font-size: .8em; }
 .tve.c2 { box-shadow: inset 4px 0 0 #f0b429; } .tve.c3 { box-shadow: inset 4px 0 0 #2ecc96; }
 .tve { background: rgba(255, 255, 255, .05); border-radius: 12px; padding: .7em .9em; } .tve span { display: block; color: #b8c6dc; font-size: .8em; } .tve b { font-size: 1.7em; font-variant-numeric: tabular-nums; } .tve small { color: #8a9bb8; font-size: .75em; display: block; }
 .tvdias { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .6em; align-items: end; }
@@ -4592,8 +4593,13 @@ const MARKUP = `
         if (Z.V.dC) h.append(mkE('small', '', `rendem ${nf1.format(Z.rende)} pacotes · corte termina ${dd(Z.V.fimC)}`));
         eb.append(h);
         const row = mkE('div', 'tvest2');
-        if (Z.cnc) { const t = mkE('div', 'tve c2'); const bb = mkE('b', '', nf1.format(T.cort / Z.P)); bb.append(mkE('em', '', ' pacotes')); t.append(mkE('span', '', 'Cortado, esperando CNC'), bb); row.append(t); }
-        { const t = mkE('div', 'tve c3'); const bb = mkE('b', '', nf1.format(T.acab / Z.P)); bb.append(mkE('em', '', ' pacotes')); t.append(mkE('span', '', 'Acabado, pronto'), bb); row.append(t); }
+        { // diretoria: um número só (cortado esperando CNC + acabado); a divisão fica embaixo, discreta
+          const pc = Z.cnc ? T.cort / Z.P : 0, pa = T.acab / Z.P;
+          const t = mkE('div', 'tve c3 tvsum'); const bb = mkE('b', '', nf1.format(pc + pa)); bb.append(mkE('em', '', ' pacotes'));
+          t.append(mkE('span', '', Z.cnc ? 'Pacotes cortados e prontos' : 'Pacotes prontos'), bb);
+          if (Z.cnc) t.append(mkE('small', '', `Cortado esperando CNC: ${nf1.format(pc)} · Prontos: ${nf1.format(pa)}`));
+          row.append(t);
+        }
         eb.append(row);
       } else eb.append(mkE('div', 'tvempty', 'Sem material cadastrado.'));
     }
