@@ -369,6 +369,7 @@ dialog.sheet.wide { width: min(880px, calc(100vw - 32px)); }
 .ms b { font-size: 1.2rem; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .ms small { font-size: .72rem; color: var(--muted); display: block; }
 .miact { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.quem b { font-weight: 600; display: block; } .quem small { display: block; color: var(--muted); font-size: .74rem; } .quem .q0 { color: var(--muted); font-size: .8rem; }
 .htabs { margin-bottom: 14px; } .hrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 10px; } .hrow .seg { margin: 0; }
 .pcard .qbx { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; border: 0; background: var(--lc, #0b4b8f); color: #fff; border-radius: 999px; padding: 8px 14px; min-height: 36px; font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
 .pcard .qbx:hover { filter: brightness(1.08); }
@@ -1317,7 +1318,7 @@ const MARKUP = `
           <div class="hrow"><div class="seg" id="hFil" role="tablist" aria-label="Filtrar por máquina"></div><span class="hint" id="hCount"></span></div>
           <div class="tbox">
             <table>
-              <thead><tr><th>Data</th><th>Máquina</th><th style="text-align:left">Pedido</th><th>Quantidade</th><th>Peças</th><th style="text-align:left">Observação</th><th id="thAcao"></th></tr></thead>
+              <thead><tr><th>Data</th><th>Máquina</th><th style="text-align:left">Pedido</th><th>Quantidade</th><th>Peças</th><th style="text-align:left">Lançado por</th><th style="text-align:left">Observação</th><th id="thAcao"></th></tr></thead>
               <tbody id="tHist"></tbody>
             </table>
           </div>
@@ -1488,7 +1489,7 @@ const MARKUP = `
         <dl class="dl" id="pdInfo"></dl>
         <div>
           <h3>Baixas do pedido <span class="hint" id="pdBxC"></span></h3>
-          <div class="tbox"><table><thead><tr><th>Data</th><th style="text-align:left">Máquina</th><th>Quantidade</th><th>Peças</th></tr></thead><tbody id="pdBx"></tbody></table></div>
+          <div class="tbox"><table><thead><tr><th>Data</th><th style="text-align:left">Máquina</th><th>Quantidade</th><th>Peças</th><th style="text-align:left">Lançado por</th></tr></thead><tbody id="pdBx"></tbody></table></div>
         </div>
         <div class="miact"><button class="btn" type="button" id="pdBaixa">Dar baixa neste pedido</button><span id="pdActs" class="pdacts"></span><button class="btn-sec" type="button" id="pdVer" hidden>Ver gráficos no painel</button></div>
       </div>
@@ -1555,7 +1556,7 @@ const MARKUP = `
   window.__imbMaqs = () => maqs().map((m) => Object.assign({}, m));
   const qtdTxt = (b) => (isUsi(b.etapa) ? `${nf1.format(b.qtd)} ${b.qtd === 1 ? 'pacote' : 'pacotes'}` : b.chapas > 0 ? `${nf0.format(b.chapas)} chapa${b.chapas === 1 ? '' : 's'}` : `${nf1.format(b.qtd)} ${b.qtd === 1 ? 'lote' : 'lotes'}`);
   const STATE = (() => { try { return JSON.parse(document.getElementById('estado').textContent); } catch (e) { return { cfg: null, baixas: [] }; } })();
-  const S = { cfg: STATE.cfg || null, baixas: Array.isArray(STATE.baixas) ? STATE.baixas.filter((b) => b && /^\d{4}-\d{2}-\d{2}$/.test(b.data)).map((b) => ({ id: String(b.id), data: b.data, etapa: String(b.etapa), qtd: Number(b.qtd != null ? b.qtd : b.pacotes) || 0, obs: typeof b.obs === 'string' ? b.obs : '', em: String(b.em || ''), ordem: b.ordem ? String(b.ordem) : '', ...(Number(b.chapas) > 0 ? { chapas: Number(b.chapas) } : {}), ...(b.op ? { op: String(b.op) } : {}) })) : [], canWrite: false, art: null, confirm: null, confirmOc: null, confirmMat: null, confirmEst: null, dl: null };
+  const S = { cfg: STATE.cfg || null, baixas: Array.isArray(STATE.baixas) ? STATE.baixas.filter((b) => b && /^\d{4}-\d{2}-\d{2}$/.test(b.data)).map((b) => ({ id: String(b.id), data: b.data, etapa: String(b.etapa), qtd: Number(b.qtd != null ? b.qtd : b.pacotes) || 0, obs: typeof b.obs === 'string' ? b.obs : '', em: String(b.em || ''), ordem: b.ordem ? String(b.ordem) : '', ...(Number(b.chapas) > 0 ? { chapas: Number(b.chapas) } : {}), ...(b.op ? { op: String(b.op) } : {}), ...(b.opp ? { opp: String(b.opp) } : {}) })) : [], canWrite: false, art: null, confirm: null, confirmOc: null, confirmMat: null, confirmEst: null, dl: null };
   S.estoque = Array.isArray(STATE.estoque) ? STATE.estoque.filter((m) => m && /^\d{4}-\d{2}-\d{2}$/.test(m.data) && ['entrada', 'saida', 'contagem', 'contagem_cnc'].includes(m.tipo) && Number(m.pecas) >= 0).map((m) => ({ id: String(m.id), data: m.data, tipo: m.tipo, pecas: Number(m.pecas), obs: typeof m.obs === 'string' ? m.obs : '', em: String(m.em || ''), mat: typeof m.mat === 'string' ? m.mat : '', ...(m.medida ? { medida: String(m.medida) } : {}) })) : [];
   S.entradas = Array.isArray(STATE.entradas) ? STATE.entradas.filter((e) => e && /^\d{4}-\d{2}-\d{2}$/.test(e.data) && Number(e.chapas) > 0).map((e) => ({ id: String(e.id), data: e.data, chapas: Number(e.chapas), nf: typeof e.nf === 'string' ? e.nf : '', obs: typeof e.obs === 'string' ? e.obs : '', em: String(e.em || ''), material: typeof e.material === 'string' ? e.material.trim() : '', fabricante: typeof e.fabricante === 'string' ? e.fabricante.trim() : '', medida: typeof e.medida === 'string' ? e.medida.trim() : '', chapas_por_lote: Number(e.chapas_por_lote) || 0, editado: typeof e.editado === 'string' ? e.editado : '', hist: Array.isArray(e.hist) ? e.hist.filter((h) => h && h.em) : [], pecas_por_chapa: Number(e.pecas_por_chapa) || 0, pecas_por_pacote: Number(e.pecas_por_pacote) || 0, cnc: e.cnc == null ? null : !!e.cnc })) : [];
   S.compras = Array.isArray(STATE.compras) ? STATE.compras.filter((c) => c && c.id && c.mat && /^\d{4}-\d{2}-\d{2}$/.test(c.data)).map((c) => ({ id: String(c.id), mat: String(c.mat), nome: String(c.nome || 'Pedido de compra').slice(0, 80), lotes: Number(c.lotes) || 0, cpl: Number(c.cpl) || 0, data: c.data, em: String(c.em || ''), entradas: Array.isArray(c.entradas) ? c.entradas.map(String) : [], ant: { chapas: Number(c.ant && c.ant.chapas) || 0, cort: Number(c.ant && c.ant.cort) || 0, acab: Number(c.ant && c.ant.acab) || 0 }, status: c.status === 'fechada' ? 'fechada' : 'aberta', fim: /^\d{4}-\d{2}-\d{2}$/.test(c.fim) ? c.fim : '' })) : [];
@@ -1969,6 +1970,19 @@ const MARKUP = `
     }
   }
 
+  // quem lançou a baixa: nome de quem estava logado e o papel (gestor, supervisor ou operador), e a hora do lançamento
+  const PAPN = { gestor: 'Gestor', supervisor: 'Supervisor', operador: 'Operador' };
+  function quemLanca() { const I = window.__IMB; return I && I.nome ? { op: String(I.nome), opp: String(I.papel || '') } : {}; }
+  function quemCel(b) {
+    const w = mkE('span', 'quem');
+    if (!b.op) { w.append(mkE('span', 'q0', 'Sem registro')); return w; }
+    w.append(mkE('b', '', b.op));
+    const t = new Date(b.em), ok = !isNaN(t), p2 = (n) => String(n).padStart(2, '0');
+    const dl = ok ? `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())}` : '';
+    const sub = [b.opp ? PAPN[b.opp] || b.opp : 'Operador', ok ? `às ${p2(t.getHours())}:${p2(t.getMinutes())}` + (dl !== b.data ? ` de ${dl.slice(8)}/${dl.slice(5, 7)}` : '') : ''].filter(Boolean).join(' · ');
+    if (sub) w.append(mkE('small', '', sub));
+    return w;
+  }
   async function drawHist(M) {
     const tb = $('tHist'); tb.replaceChildren();
     const fil = $('hFil'), FIL = [['', 'Todas'], ...maqs().filter((m) => !m.removida || S.baixasAll.some((b) => b.etapa === m.id)).map((m) => [m.id, m.nome])];
@@ -1977,7 +1991,7 @@ const MARKUP = `
     const rows = S.baixasAll.filter((b) => !S.histMaq || b.etapa === S.histMaq).sort((a, b) => (b.data + (b.em || '')).localeCompare(a.data + (a.em || '')));
     $('hCount').textContent = rows.length ? `${rows.length} lançamento${rows.length > 1 ? 's' : ''}${S.histMaq ? ' · ' + ETAPAS[S.histMaq] : ''}` : '';
     if (!rows.length) {
-      const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 6; td.className = 'empty';
+      const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 8; td.className = 'empty';
       td.textContent = S.histMaq ? `Nenhuma baixa lançada em ${ETAPAS[S.histMaq]}.` : S.canWrite ? 'Nenhuma baixa ainda. Lance a primeira tocando em "+ Baixa" num pedido.' : 'Nenhuma baixa lançada ainda. Os lançamentos aparecem aqui assim que forem feitos.';
       tr.append(td); tb.append(tr); return;
     }
@@ -1989,7 +2003,7 @@ const MARKUP = `
       const tag = document.createElement('span'); tag.className = 'tag' + (cnc ? ' cnc' : ''); tag.textContent = ETAPAS[b.etapa] || b.etapa; add(tag);
       add(nomeOf(ordOf(b)), 'l');
       add(qtdTxt(b));
-      const ob = ordOf(b); add(nf0.format(b.qtd * (cnc ? pppOf(ob) : cplOf(ob) * ppcOf(ob)))); add(b.obs || '', 'l');
+      const ob = ordOf(b); add(nf0.format(b.qtd * (cnc ? pppOf(ob) : cplOf(ob) * ppcOf(ob)))); add(quemCel(b), 'l'); add(b.obs || '', 'l');
       const act = add('');
       if (S.canWrite) {
         if (S.confirm === b.id) {
@@ -2052,7 +2066,7 @@ const MARKUP = `
     if (!(qtd > 0) || qtd > 200) { msg.className = 'msg err'; msg.textContent = `Informe a quantidade de ${cnc ? 'pacotes' : ch ? 'chapas' : 'lotes'} (maior que zero).`; return; }
     $('fBtn').disabled = true;
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-    const ok = await save((st) => { st.baixas.push(Object.assign({ id, data, etapa, qtd, obs: $('fObs').value.trim().slice(0, 140), em: new Date().toISOString() }, ch ? { chapas: vIn } : {}, $('fPed').value && $('fPed').value !== 'base' ? { ordem: $('fPed').value } : {})); }, msg, `Baixa lançada: ${ch ? `${nf0.format(vIn)} chapa(s) (${nf1.format(qtd)} lote)` : `${nf1.format(qtd)} ${cnc ? 'pacote(s)' : 'lote(s)'}`} em ${ETAPAS[etapa]}, ${dd(data)}.`);
+    const ok = await save((st) => { st.baixas.push(Object.assign({ id, data, etapa, qtd, obs: $('fObs').value.trim().slice(0, 140), em: new Date().toISOString() }, quemLanca(), ch ? { chapas: vIn } : {}, $('fPed').value && $('fPed').value !== 'base' ? { ordem: $('fPed').value } : {})); }, msg, `Baixa lançada: ${ch ? `${nf0.format(vIn)} chapa(s) (${nf1.format(qtd)} lote)` : `${nf1.format(qtd)} ${cnc ? 'pacote(s)' : 'lote(s)'}`} em ${ETAPAS[etapa]}, ${dd(data)}.`);
     if (ok) { const lm = $('ordMsg'); lm.className = 'msg ok'; lm.textContent = msg.textContent; } else $('fBtn').disabled = false;
   });
 
@@ -3669,8 +3683,8 @@ const MARKUP = `
     if (o && o.obs) item('Observação', o.obs);
     const tb = $('pdBx'); tb.replaceChildren();
     const bs = bsOf(o).sort((a, b) => (b.data + b.em).localeCompare(a.data + a.em));
-    if (!bs.length) emptyRow(tb, 4, 'Nenhuma baixa neste pedido ainda.');
-    for (const b of bs.slice(0, 20)) { const u = isUsi(b.etapa); const tr = document.createElement('tr'); for (const [v, cls] of [[ddw(b.data)], [ETAPAS[b.etapa] || b.etapa, 'l'], [qtdTxt(b)], [nf0.format(b.qtd * (u ? P : cpl * ppc))]]) tr.append(mkE('td', cls || '', v)); tb.append(tr); }
+    if (!bs.length) emptyRow(tb, 5, 'Nenhuma baixa neste pedido ainda.');
+    for (const b of bs.slice(0, 20)) { const u = isUsi(b.etapa); const tr = document.createElement('tr'); for (const [v, cls] of [[ddw(b.data)], [ETAPAS[b.etapa] || b.etapa, 'l'], [qtdTxt(b)], [nf0.format(b.qtd * (u ? P : cpl * ppc))]]) tr.append(mkE('td', cls || '', v)); { const td = mkE('td', 'l'); td.append(quemCel(b)); tr.append(td); } tb.append(tr); }
     $('pdBxC').textContent = bs.length > 20 ? `20 de ${bs.length} baixas` : `${bs.length} baixa${bs.length === 1 ? '' : 's'}`;
     labelTbl(tb.closest('table'));
     $('pdBaixa').hidden = !S.canWrite || isConcl(o);
