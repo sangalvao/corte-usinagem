@@ -224,6 +224,7 @@ tr.sel-row td { background: #eef4fb; }
 .pcard .big { font-size: 1.45rem; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .pcard .big small { font-size: .74rem; color: var(--muted); font-weight: 500; letter-spacing: 0; }
 .pcard .pbar { width: 100%; }
+.pcard .lotes { font-size: .84rem; color: var(--muted); margin-top: -4px; } .pcard .lotes b { color: var(--fg); font-weight: 700; font-variant-numeric: tabular-nums; }
 .pcard .row { display: flex; justify-content: space-between; gap: 8px; font-size: .74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 [tabindex="-1"]:focus { outline: none; }
 .selhead { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; margin-top: 4px; }
@@ -3641,6 +3642,7 @@ const MARKUP = `
       c.append(t, mkE('div', 'sub', [o ? o.material : curMat(), o ? o.fabricante : baseCfg().fabricante, o && o.medida].filter(Boolean).join(' · ')));
       const pc = s.tot > 0 ? Math.min(1, (cP ? uP : s.cutCh) / s.tot) : 0;
       const big = mkE('div', 'big'); big.append(document.createTextNode(pct.format(pc) + ' '), mkE('small', '', cP ? 'usinado' : 'cortado')); c.append(big);
+      if (!cP) { const cpl = cplOf(o), lc = s.cutCh / cpl, lt = s.tot / cpl; const lt1 = mkE('div', 'lotes'); lt1.append(mkE('b', '', `${nf1.format(lc)} de ${nf1.format(lt)}`), document.createTextNode(` ${Math.abs(lt - 1) < 1e-9 ? 'lote cortado' : 'lotes cortados'}`)); c.append(lt1); }
       const bar = mkE('span', 'pbar'); const fb = mkE('i'); fb.style.width = (pc * 100) + '%'; bar.append(fb); c.append(bar);
       const r1 = mkE('div', 'row'); r1.append(mkE('span', '', cP ? `${nf1.format(Math.min(uP, s.tot))} de ${nf1.format(s.tot)} pacotes` : `${nf0.format(s.cutCh)} de ${nf0.format(s.tot)} chapas`), mkE('span', '', cP ? MAQN[o.maquina] : SECN[secOf(o)].replace('As duas seccionadoras', 'Secc. 1 e 2').replace('Seccionadora', 'Secc.'))); c.append(r1);
       const r2 = mkE('div', 'row'); r2.append(mkE('span', '', cP ? `pacotes de ${nf0.format(pppOf(o))} peças` : `${nf1.format(s.pac)} de ${nf1.format(s.totPac)} pacotes`), mkE('span', '', r ? (cP ? (!r.usiDone ? `CNC até ${dd(F.dt(r.u1, true))}` : 'concluído') : (!r.cutDone ? (r.rate > 0 ? `corte até ${dd(F.dt(r.t1, true))}` : '') : 'concluído')) : '')); c.append(r2);
