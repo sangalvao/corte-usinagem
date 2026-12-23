@@ -1558,7 +1558,7 @@ const MARKUP = `
   const STATE = (() => { try { return JSON.parse(document.getElementById('estado').textContent); } catch (e) { return { cfg: null, baixas: [] }; } })();
   const S = { cfg: STATE.cfg || null, baixas: Array.isArray(STATE.baixas) ? STATE.baixas.filter((b) => b && /^\d{4}-\d{2}-\d{2}$/.test(b.data)).map((b) => ({ id: String(b.id), data: b.data, etapa: String(b.etapa), qtd: Number(b.qtd != null ? b.qtd : b.pacotes) || 0, obs: typeof b.obs === 'string' ? b.obs : '', em: String(b.em || ''), ordem: b.ordem ? String(b.ordem) : '', ...(Number(b.chapas) > 0 ? { chapas: Number(b.chapas) } : {}), ...(b.op ? { op: String(b.op) } : {}), ...(b.opp ? { opp: String(b.opp) } : {}) })) : [], canWrite: false, art: null, confirm: null, confirmOc: null, confirmMat: null, confirmEst: null, dl: null };
   S.estoque = Array.isArray(STATE.estoque) ? STATE.estoque.filter((m) => m && /^\d{4}-\d{2}-\d{2}$/.test(m.data) && ['entrada', 'saida', 'contagem', 'contagem_cnc'].includes(m.tipo) && Number(m.pecas) >= 0).map((m) => ({ id: String(m.id), data: m.data, tipo: m.tipo, pecas: Number(m.pecas), obs: typeof m.obs === 'string' ? m.obs : '', em: String(m.em || ''), mat: typeof m.mat === 'string' ? m.mat : '', ...(m.medida ? { medida: String(m.medida) } : {}) })) : [];
-  S.entradas = Array.isArray(STATE.entradas) ? STATE.entradas.filter((e) => e && /^\d{4}-\d{2}-\d{2}$/.test(e.data) && Number(e.chapas) > 0).map((e) => ({ id: String(e.id), data: e.data, chapas: Number(e.chapas), nf: typeof e.nf === 'string' ? e.nf : '', obs: typeof e.obs === 'string' ? e.obs : '', em: String(e.em || ''), material: typeof e.material === 'string' ? e.material.trim() : '', fabricante: typeof e.fabricante === 'string' ? e.fabricante.trim() : '', medida: typeof e.medida === 'string' ? e.medida.trim() : '', chapas_por_lote: Number(e.chapas_por_lote) || 0, editado: typeof e.editado === 'string' ? e.editado : '', hist: Array.isArray(e.hist) ? e.hist.filter((h) => h && h.em) : [], pecas_por_chapa: Number(e.pecas_por_chapa) || 0, pecas_por_pacote: Number(e.pecas_por_pacote) || 0, cnc: e.cnc == null ? null : !!e.cnc })) : [];
+  S.entradas = Array.isArray(STATE.entradas) ? STATE.entradas.filter((e) => e && /^\d{4}-\d{2}-\d{2}$/.test(e.data) && Number(e.chapas) > 0).map((e) => ({ id: String(e.id), data: e.data, chapas: Number(e.chapas), nf: typeof e.nf === 'string' ? e.nf : '', obs: typeof e.obs === 'string' ? e.obs : '', em: String(e.em || ''), material: typeof e.material === 'string' ? e.material.trim() : '', fabricante: typeof e.fabricante === 'string' ? e.fabricante.trim() : '', medida: typeof e.medida === 'string' ? e.medida.trim() : '', chapas_por_lote: Number(e.chapas_por_lote) || 0, editado: typeof e.editado === 'string' ? e.editado : '', hist: Array.isArray(e.hist) ? e.hist.filter((h) => h && h.em) : [], pecas_por_chapa: Number(e.pecas_por_chapa) || 0, pecas_por_pacote: Number(e.pecas_por_pacote) || 0, cnc: e.cnc == null ? null : !!e.cnc, ...(e.ajuste ? { ajuste: true } : {}) })) : [];
   S.compras = Array.isArray(STATE.compras) ? STATE.compras.filter((c) => c && c.id && c.mat && /^\d{4}-\d{2}-\d{2}$/.test(c.data)).map((c) => ({ id: String(c.id), mat: String(c.mat), nome: String(c.nome || 'Pedido de compra').slice(0, 80), lotes: Number(c.lotes) || 0, cpl: Number(c.cpl) || 0, data: c.data, em: String(c.em || ''), entradas: Array.isArray(c.entradas) ? c.entradas.map(String) : [], ant: { chapas: Number(c.ant && c.ant.chapas) || 0, cort: Number(c.ant && c.ant.cort) || 0, acab: Number(c.ant && c.ant.acab) || 0 }, status: c.status === 'fechada' ? 'fechada' : 'aberta', fim: /^\d{4}-\d{2}-\d{2}$/.test(c.fim) ? c.fim : '' })) : [];
   S.saidasMat = Array.isArray(STATE.saidas_mat) ? STATE.saidas_mat.filter((m) => m && m.id && /^\d{4}-\d{2}-\d{2}$/.test(m.data) && Number(m.chapas) > 0).map((m) => ({ id: String(m.id), data: m.data, mat: String(m.mat || ''), material: String(m.material || ''), fabricante: String(m.fabricante || ''), medida: String(m.medida || ''), chapas: Number(m.chapas), chapas_por_lote: Number(m.chapas_por_lote) || 0, motivo: String(m.motivo || ''), nf: String(m.nf || ''), obs: String(m.obs || ''), em: String(m.em || '') })) : [];
   S.materiais = Array.isArray(STATE.materiais) ? STATE.materiais.filter((m) => m && m.id && m.nome).map((m) => ({ id: String(m.id), nome: String(m.nome).trim(), fabricante: String(m.fabricante || '').trim(), medida: String(m.medida || '').trim(), chapas_por_lote: Number(m.chapas_por_lote) || 0, lotes_entrega: Number(m.lotes_entrega) || 0, obs: String(m.obs || ''), em: String(m.em || ''), editado: String(m.editado || ''), pecas: Array.isArray(m.pecas) ? m.pecas.filter((p) => p && Number(p.ppc) > 0).map((p) => ({ id: String(p.id || ''), medida: String(p.medida || '').slice(0, 40), ppc: Number(p.ppc) || 0, ppp: Number(p.ppp) || 0, meta: Number(p.meta) || 0, proc: p.proc === 'cnc' ? 'cnc' : 'direto' })) : [] })) : [];
@@ -2404,7 +2404,7 @@ const MARKUP = `
     for (const o of G) {
       const P = pppKey(o.k), E = estData(M, o.k), pac = Math.max(0, E.saldo) / P;
       totCh += o.est; totPac += pac; if (o.est > 0 || pac > 0.05) comEst++;
-      const ue = S.entradas.filter((e) => matKey(e) === o.k).sort((a, b) => (b.data + b.em).localeCompare(a.data + a.em))[0];
+      const ue = S.entradas.filter((e) => !e.ajuste && matKey(e) === o.k).sort((a, b) => (b.data + b.em).localeCompare(a.data + a.em))[0];
       if (ue && (!ultE || (ue.data + ue.em) > (ultE.data + ultE.em))) ultE = Object.assign({ nomeMat: o.nome }, ue);
       const c = mkE('button', 'pcard' + (S.estKey === o.k ? ' on' : '')); c.type = 'button';
       const t = mkE('div', 'pt'); t.append(mkE('b', 'nm', o.nome)); if (o.cur) t.append(mkE('span', 'tag t-cur', 'pedido inicial'));
@@ -2821,7 +2821,7 @@ const MARKUP = `
       rows.push({ kind: 'nota', n, data: n.data, nf: n.nf, forn: n.fornecedor, tipos, mats, desc: n.itens.length === 1 ? n.itens[0].desc : `${n.itens.length} itens`, ch, pac: pc.reduce((a, i) => a + i.qtd / ntP(i.mat), 0), pcs: pc.reduce((a, i) => a + i.qtd, 0), sit: ntSit(n) });
     }
     const grp = new Map();
-    for (const e of S.entradas) if (!lig.has(e.id)) { const k = matKey(e), g = `c|${e.data}|${k}|${e.nf}`; if (!grp.has(g)) grp.set(g, { kind: 'sem', tipo: 'chapa', data: e.data, k, forn: e.fornecedor || e.fabricante, nf: e.nf || '', ents: [] }); grp.get(g).ents.push(e); }
+    for (const e of S.entradas) if (!e.ajuste && !lig.has(e.id)) { const k = matKey(e), g = `c|${e.data}|${k}|${e.nf}`; if (!grp.has(g)) grp.set(g, { kind: 'sem', tipo: 'chapa', data: e.data, k, forn: e.fornecedor || e.fabricante, nf: e.nf || '', ents: [] }); grp.get(g).ents.push(e); }
     for (const m of S.estoque) if (m.tipo === 'entrada' && !lig.has(m.id)) { const k = m.mat || CURK, g = `p|${m.data}|${k}`; if (!grp.has(g)) grp.set(g, { kind: 'sem', tipo: 'pacote', data: m.data, k, forn: '', ents: [] }); grp.get(g).ents.push(m); }
     for (const g of grp.values()) {
       const q = g.ents.reduce((a, e) => a + (g.tipo === 'chapa' ? e.chapas : e.pecas), 0);
@@ -3078,7 +3078,7 @@ const MARKUP = `
     const lig = ntLigadas();
     const mats = new Map(); const M = (k) => { if (!mats.has(k)) mats.set(k, { k, nome: ntMatNome(k), chE: 0, chS: 0, chSem: 0, pcE: 0, pcS: 0, pcSem: 0, nfs: new Set() }); return mats.get(k); };
     for (const n of notas) for (const it of n.itens) { const x = M(it.mat); if (it.tipo === 'chapa') x.chE += it.qtd; else x.pcE += it.qtd; if (n.nf) x.nfs.add(n.nf); }
-    for (const e of S.entradas) if (inP(e.data) && !lig.has(e.id)) M(matKey(e)).chSem += e.chapas;
+    for (const e of S.entradas) if (!e.ajuste && inP(e.data) && !lig.has(e.id)) M(matKey(e)).chSem += e.chapas;
     for (const p of S.estoque) if (p.tipo === 'entrada' && inP(p.data) && !lig.has(p.id)) M(p.mat || CURK).pcSem += p.pecas;
     for (const b of S.baixasAll) { if (!inP(b.data) || isUsi(b.etapa)) continue; const o = ordOf(b); if (!o || isCncP(o)) continue; M(keyOfOrd(o)).chS += b.qtd * cplOf(o); }
     for (const s of S.saidasMat) if (inP(s.data)) M(s.mat).chS += s.chapas;
@@ -4046,7 +4046,7 @@ const MARKUP = `
         const lg = mkE('div', 'mleg'); const a1 = mkE('span', ''); a1.append(mkE('i', 'r'), document.createTextNode('Reservado p/ pedidos abertos '), mkE('b', '', lotTxt(R.resCh))); const a2 = mkE('span', ''); a2.append(mkE('i', 'l'), document.createTextNode('Livre '), mkE('b', '', lotTxt(R.livreCh))); lg.append(a1, a2); e.append(lg);
       }
       const PZ = posicaoMat(g), VZ = PZ.V;
-      const ue = S.entradas.filter((x) => matKey(x) === k).sort((a, b) => (b.data + b.em).localeCompare(a.data + a.em))[0];
+      const ue = S.entradas.filter((x) => !x.ajuste && matKey(x) === k).sort((a, b) => (b.data + b.em).localeCompare(a.data + a.em))[0];
       const t = mkE('div', 'mdias');
       if (PZ.c && ue) { // a previsão completa aparece logo abaixo; aqui fica a última entrada
         t.append(mkE('span', 'mk', 'Última entrada'), mkE('div', 'mn', dd(ue.data)), mkE('p', '', `${nf0.format(ue.chapas)} chapas${R.cpl > 0 ? ` (${lotTxt(ue.chapas)})` : ''}`));
@@ -4081,7 +4081,7 @@ const MARKUP = `
     { // movimento com saldo
       const tb = $('tMov'); tb.replaceChildren();
       const mv = [];
-      for (const e of S.entradas) if (matKey(e) === k) mv.push({ data: e.data, em: e.em || '', txt: `Entrada${R.cpl > 0 ? ' · ' + lotTxt(e.chapas) : ''}${e.nf ? ' · NF ' + e.nf : ''}`, d: e.chapas });
+      for (const e of S.entradas) if (matKey(e) === k) mv.push({ data: e.data, em: e.em || '', txt: `${e.ajuste ? 'Ajuste da contagem física' : 'Entrada'}${R.cpl > 0 ? ' · ' + lotTxt(e.chapas) : ''}${e.nf ? ' · NF ' + e.nf : ''}`, d: e.chapas });
       for (const b of S.baixasAll) { if (isUsi(b.etapa)) continue; const o = ordOf(b); if (b.ordem && !o) continue; if (keyOfOrd(o) !== k) continue; const ch = b.qtd * cplOf(o); mv.push({ data: b.data, em: b.em || '', txt: `Corte · ${nomeOf(o)} · ${ETAPAS[b.etapa] || b.etapa}`, d: -ch }); }
       for (const m of S.saidasMat) if (m.mat === k) mv.push({ data: m.data, em: m.em || '', txt: `Saída de chapas${m.motivo ? ' · ' + m.motivo : ''}`, d: -m.chapas });
       mv.sort((a, b) => (b.data + b.em).localeCompare(a.data + a.em));
